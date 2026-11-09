@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequences and limits</title>
+<style>
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-400-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap;}
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap;}
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap;}
+
+  :root{
+    --violet:#5A1BA6; --terra:#A03A2C; --sage:#9CAF88; --cream:#FAF7F2;
+    --muted:#6b6358; --charcoal:#3a3a3a; --ink:#2a2a2a; --rule:#e5e0d8; --soft:#8a8276;
+    --serif:'STIX Two Text',Georgia,serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--cream); color:#221d16; font-family:var(--serif); line-height:1.5;}
+  .tool-head{border-bottom:2px solid #221d16; padding-bottom:14px; margin-bottom:18px;}
+  .eyebrow{font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:0.16em; text-transform:uppercase; color:#6b6358; margin-bottom:6px;}
+  .wrap{max-width:1080px; margin:0 auto; padding:28px 22px 40px;}
+  h1{color:var(--violet); font-size:26px; font-weight:600; margin:0 0 6px; letter-spacing:-0.01em;}
+  .sub{color:var(--muted); font-style:italic; font-size:14px; margin:0 0 8px; max-width:72ch;}
+
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:10px; overflow:hidden; margin:0 0 14px; background:#fff;}
+  .seg button{background:#fff; border:none; border-right:1px solid var(--rule); padding:9px 15px; font-family:var(--serif); font-size:14px; color:var(--muted); cursor:pointer; transition:background .12s,color .12s;}
+  .seg button:last-child{border-right:none;}
+  .seg button.active{background:var(--violet); color:#fff;}
+  .seg button:focus-visible{outline:2px solid var(--violet); outline-offset:-2px;}
+
+  .layout{display:grid; grid-template-columns:1.35fr 1fr; gap:26px; align-items:start;}
+  @media(max-width:860px){.layout{grid-template-columns:1fr;}}
+  .panel{background:#fff; border:1px solid var(--rule); border-radius:12px; padding:18px 18px 20px; min-width:0;}
+  .lbl{font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); margin:0 0 8px;}
+  .lbl i{text-transform:none;}
+  .instr{font-style:italic; color:var(--muted); font-size:13.5px; margin:0 0 14px;}
+  .divider{height:1px; background:var(--sage); opacity:.6; margin:14px 0;}
+
+  .constraint{font-size:14px; color:#3f4d33; background:rgba(156,175,136,.22); border-radius:8px; padding:7px 12px; margin:6px 0 12px;}
+  .constraint p{margin:0;}
+  .constraint b{font-weight:500;}
+
+  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center;}
+  .btn{background:none; border:1px solid var(--rule); color:var(--muted); padding:7px 14px; border-radius:8px; font-family:var(--mono); letter-spacing:.04em; font-size:11px; cursor:pointer;}
+  .btn:hover{border-color:var(--violet); color:var(--violet);}
+  .btn.primary{border-color:var(--violet); color:#fff; background:var(--violet); font-weight:500;}
+  .btn.primary:hover{background:#4a1690; color:#fff;}
+  .btn:disabled{opacity:.4; cursor:default;}
+  .nav{margin-left:auto; display:flex; gap:6px; align-items:center;}
+  .counter{font-family:var(--mono); font-size:11px; color:var(--soft); letter-spacing:.04em; padding:0 6px;}
+
+  .diagram{display:flex; justify-content:center;}
+  .diagram svg{width:100%; max-width:300px; height:auto; display:block;}
+  .diagram.small svg{max-width:250px;}
+  .gcap{font-size:13.5px; color:var(--muted); text-align:center; margin:6px 0 0;}
+  .gcap i{font-style:italic;}
+  .stmts{list-style:none; padding:0; margin:16px 0 0;}
+  .stmt{display:flex; align-items:center; gap:10px; padding:8px 6px; border-top:1px solid var(--rule); border-radius:4px;}
+  .stmt .let{font-family:var(--mono); font-size:11px; color:var(--soft); width:22px; flex:none;}
+  .stmt .fm{flex:1; font-size:16px; line-height:1.5; min-width:0;}
+  .stmt .fm i{font-style:italic;}
+  .stmt.right{background:rgba(156,175,136,.18);}
+  .stmt.wrong{background:rgba(160,58,44,.10);}
+  .tf{display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; flex:none;}
+  .tf button{font-family:var(--mono); font-size:11px; letter-spacing:.04em; padding:6px 11px; background:#fff; border:none; color:var(--muted); cursor:pointer;}
+  .tf button + button{border-left:1px solid var(--rule);}
+  .tf button.on{background:var(--violet); color:#fff;}
+  .tf button:focus-visible{outline:2px solid var(--violet); outline-offset:-2px;}
+
+  .build-row{display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:center; margin-top:4px;}
+  table.grid{border-collapse:separate; border-spacing:5px; margin:0;}
+  table.grid th{font-family:var(--mono); font-size:11px; font-weight:500; color:var(--soft); padding:0 4px;}
+  .cell{font-family:var(--serif); font-size:14px; min-width:58px; height:40px; background:#fff; border:1px solid var(--rule); border-radius:8px; color:var(--soft); cursor:pointer;}
+  .cell:hover{border-color:var(--violet);}
+  .cell.on{background:var(--violet); border-color:var(--violet); color:#fff;}
+  .cell.imp{border:1.5px dashed var(--violet); color:var(--violet); background:rgba(90,27,166,0.05);}
+  .cell.dis{display:inline-flex; align-items:center; justify-content:center; background:transparent; border-color:transparent; cursor:default; color:var(--rule);}
+  .cell:focus-visible{outline:2px solid var(--violet); outline-offset:2px;}
+  .cyc{max-width:250px; font-size:14px; color:var(--terra); padding:10px 12px; border-left:3px solid var(--terra); background:rgba(160,58,44,.07); border-radius:0 6px 6px 0;}
+
+  table.mat{border-collapse:separate; border-spacing:3px; margin:4px auto 0; font-family:var(--mono); font-size:14px;}
+  table.mat th{font-family:var(--serif); font-size:16px; font-weight:400; color:var(--ink); padding:2px 8px;}
+  table.mat th i{font-style:italic;}
+  table.mat td{width:38px; height:34px; text-align:center; border:1px solid var(--rule); border-radius:6px; color:var(--soft); background:#fff;}
+  table.mat td.one{color:var(--violet); background:rgba(90,27,166,0.10); border-color:rgba(90,27,166,0.35); font-weight:500;}
+  .rows{margin-top:14px; display:flex; flex-direction:column; gap:10px;}
+  .qrow{display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:8px; border-top:1px solid var(--rule);}
+  .qname{font-size:15px; min-width:150px;}
+  .qname i{font-style:italic;}
+  .chips{display:inline-flex; flex-wrap:wrap; gap:6px;}
+  .chip{font-family:var(--serif); font-size:15px; min-width:38px; height:34px; padding:0 10px; background:#fff; border:1px solid var(--rule); border-radius:8px; color:#221d16; cursor:pointer;}
+  .chip i{font-style:italic;}
+  .chip:hover{border-color:var(--violet);}
+  .chip.on{background:var(--violet); border-color:var(--violet); color:#fff;}
+  .chip.none{font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--muted);}
+  .chip.none.on{color:#fff;}
+  .chip:focus-visible{outline:2px solid var(--violet); outline-offset:2px;}
+  .empty-note{font-size:12.5px; color:var(--soft); font-style:italic;}
+
+  .verdict{font-size:15px; margin:0 0 10px;}
+  .verdict.ok{color:#2f3f24;}
+  .verdict.bad{color:var(--terra);}
+  .verdict.warn{color:var(--muted); font-style:italic;}
+  .hint{font-size:13.5px; color:var(--muted); font-style:italic; margin:0;}
+  .moral{font-size:14px; margin:12px 0 0; padding:8px 12px; background:rgba(156,175,136,.18); border-left:3px solid var(--sage); border-radius:0 6px 6px 0;}
+  .moral i{font-style:italic;}
+  .words{font-size:14px; color:var(--ink); margin:6px 0 0;}
+  .words i{font-style:italic;}
+  .notes{list-style:none; padding:0; margin:8px 0 0; font-size:14px;}
+  .notes li{padding:7px 0; border-top:1px solid var(--rule);}
+  .notes li b{font-weight:500; color:var(--terra); margin-right:4px;}
+  .notes li.ok b{color:#4a5a39;}
+  .notes i{font-style:italic;}
+  .score{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--soft);}
+  .score b{color:var(--violet); font-weight:500;}
+
+  .backlink-block{margin-top:44px; padding-top:16px; border-top:1px solid #e5e0d8;}
+  .backlink-block a{font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:#5A1BA6; text-decoration:none;}
+  .backlink-block a:hover{text-decoration:underline;}
+  .footer{margin-top:32px; padding-top:18px; border-top:2px solid #221d16; display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:#6b6358;}
+  .footer a{color:#5A1BA6; text-decoration:none;}
+  .footer a:hover{text-decoration:underline;}
+  .footer-axiom{font-family:var(--serif); font-style:italic; font-size:13px; color:#8a8276; letter-spacing:0;}
+  .ineq{font-size:19px; margin:2px 0 4px;} .ineq i{font-style:italic;}
+  .setnote{font-size:17px; color:var(--violet); margin:0 0 6px;}
+  .nline{width:100%; max-width:420px; height:auto; display:block;}
+  .pieces{display:flex; flex-direction:column; gap:8px; margin-top:8px; align-items:flex-start;}
+  .piece{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:4px 6px; border-radius:8px;}
+  .piece.bad{background:rgba(160,58,44,.10);}
+  .brk{font-family:var(--serif); font-size:22px; line-height:1; width:34px; height:36px; background:#fff; border:1px solid var(--rule); border-radius:8px; color:var(--violet); cursor:pointer;}
+  .brk:hover:not(:disabled){border-color:var(--violet);}
+  .brk:disabled{color:var(--soft); cursor:default; background:transparent;}
+  .piece select{font-family:var(--serif); font-size:16px; height:36px; padding:0 8px; border:1px solid var(--rule); border-radius:8px; background:#fff; color:#221d16;}
+  .comma{font-size:18px;}
+  .rm{font-family:var(--mono); font-size:15px; width:30px; height:30px; border:none; background:none; color:var(--soft); cursor:pointer; border-radius:6px;}
+  .rm:hover{color:var(--terra); background:rgba(160,58,44,.08);}
+  .qrow.right, .qstmt.right{background:rgba(156,175,136,.18);}
+  .qrow.wrong, .qstmt.wrong{background:rgba(160,58,44,.10);}
+  .qrow{border-radius:4px; padding:8px 6px 6px;}
+  .wit{display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .wit label{font-size:16px;} .wit i{font-style:italic;}
+  .wit input{font-family:var(--mono); font-size:14px; width:110px; height:34px; padding:0 8px; border:1px solid var(--rule); border-radius:8px; background:#fff; color:#221d16;}
+  .wit input:focus{outline:2px solid var(--violet); outline-offset:1px;}
+  .wit input:disabled{background:transparent; color:var(--soft);}
+  .qstmt{padding:10px 6px; border-top:1px solid var(--rule); border-radius:4px;}
+  .stext{font-size:15.5px; margin-bottom:8px;} .stext i{font-style:italic;}
+  .qcols{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .qlab{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--soft);}
+  .qname{min-width:0;}
+  .aval{font-size:15px; color:var(--violet);} .aval i{font-style:italic;}
+  .chip i{font-style:italic;}
+  .plotwrap svg.seqplot{width:100%; max-width:none; height:auto; display:block;}
+  .plotwrap{flex-direction:column; align-items:stretch; margin:4px 0 2px;}
+  .qrow.focus{box-shadow:inset 3px 0 0 var(--violet);}
+  .qrow[data-focus]{cursor:pointer;}
+  .prereq{font-size:13.5px; color:#3f4d33; background:rgba(156,175,136,.22); border-radius:8px; padding:7px 12px; margin:0 0 12px;}
+  .prereq b{font-weight:500;}
+  .planned{border:1.5px dashed var(--rule); border-radius:10px; padding:14px 16px; font-size:15px;}
+  .planned p{margin:0 0 8px;}
+  .sw{display:inline-block; width:9px; height:9px; border-radius:50%; vertical-align:middle; margin:0 2px 0 4px;}
+  .sw.in{background:#5A1BA6;} .sw.out{background:#A03A2C;}
+  .btn:disabled{opacity:.4; cursor:default;}
+  .ineq.bis{font-size:16px; line-height:1.6;}
+  ol.steps{list-style:none; padding:0; margin:10px 0 0; font-size:14.5px;}
+  ol.steps li{padding:4px 0; border-top:1px solid var(--rule);}
+  ol.steps .note{color:var(--soft); font-style:italic;}
+  .qrow[data-hl]{cursor:pointer;}
+</style></head>
+<body>
+<div class="wrap">
+  <header class="tool-head">
+    <div class="eyebrow">Mathematics · Tool 06</div>
+    <h1>Sequences and limits</h1>
+    <p class="sub">Convergence and the ε–N definition, monotone sequences, subsequences, and the Bolzano–Weierstrass theorem. Answers are checked by exact arithmetic or by evaluation, and some requested objects do not exist.</p>
+  </header>
+
+  <div class="seg" id="seg" role="tablist">
+    <button data-mode="E" class="active" role="tab">The ε–N test</button>
+    <button data-mode="C" role="tab">Classify</button>
+    <button data-mode="M" role="tab">Monotone and bounded</button>
+    <button data-mode="S" role="tab">Subsequences</button>
+    <button data-mode="W" role="tab">Bolzano–Weierstrass</button>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <p class="instr" id="instr"></p>
+      <div id="ex"></div>
+      <div class="actions">
+        <button class="btn primary" id="check">Check</button>
+        <button class="btn" id="reveal">Show answer</button>
+        <button class="btn" id="clear">Clear</button>
+        <div class="nav">
+          <button class="btn" id="prev" aria-label="Previous exercise">&larr;</button>
+          <span class="counter" id="counter"></span>
+          <button class="btn" id="next" aria-label="Next exercise">&rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="lbl">Feedback</div>
+      <div id="fb"></div>
+      <div class="divider"></div>
+      <div class="score" id="score"></div>
+    </div>
+  </div>
+
+  <div class="backlink-block">
+    <a href="./">&larr; Back to Mathematics</a>
+  </div>
+  <div class="footer">
+    <div>Built with Claude &middot; Amit Goyal and Herv&eacute; Cr&egrave;s &middot; <a href="mailto:amit.goyal@nyu.edu">amit.goyal@nyu.edu</a></div>
+    <div class="footer-axiom">More is preferred to less.</div>
+  </div>
+</div>
+
+<script>
+
+(function(){
+  "use strict";
+
+  /* =====================================================================
+     EXACT RATIONAL ARITHMETIC (shared with Tool 05)
+     ===================================================================== */
+  const B=BigInt;
+  function gcd(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b,a%b]; } return a; }
+  function Q(n,d){ n=B(n); d=B(d===undefined?1:d); if(d<0n){ n=-n; d=-d; } const g=gcd(n,d)||1n; return [n/g,d/g]; }
+  const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1], x[1]*y[1]);
+  const sub=(x,y)=>Q(x[0]*y[1]-y[0]*x[1], x[1]*y[1]);
+  const mul=(x,y)=>Q(x[0]*y[0], x[1]*y[1]);
+  const cmp=(x,y)=>{ const l=x[0]*y[1], r=y[0]*x[1]; return l<r?-1:(l>r?1:0); };
+  function parseQ(s){
+    s=String(s).trim().replace(/[−–]/g,"-").replace(/\s+/g,""); let m;
+    if((m=s.match(/^(-?)(\d+)\/(\d+)$/))){ if(/^0+$/.test(m[3])) return null; return Q((m[1]?-1n:1n)*B(m[2]),B(m[3])); }
+    if((m=s.match(/^(-?)(\d*)(?:\.(\d+))?$/))){ if(!m[2]&&!m[3]) return null; const fr=m[3]||""; return Q((m[1]?-1n:1n)*B((m[2]||"0")+fr), 10n**B(fr.length)); }
+    return null;
+  }
+  function fmtQ(x){
+    let d=x[1], k2=0, k5=0; while(d%2n===0n){ d/=2n; k2++; } while(d%5n===0n){ d/=5n; k5++; }
+    const neg=x[0]<0n, a=neg?-x[0]:x[0];
+    if(d===1n){ const k=Math.max(k2,k5), sc=(a*10n**B(k)/x[1]).toString().padStart(k+1,"0");
+      return (neg?"−":"")+sc.slice(0,sc.length-k)+(k?"."+sc.slice(sc.length-k):""); }
+    return (neg?"−":"")+a+"/"+x[1];
+  }
+
+  const fmtN=x=>(x<0?"−":"")+String(Math.abs(x));
+  const approx=x=>Number(x[0])/Number(x[1]);
+  const dec4=v=>(v<0?"−":"")+Math.abs(v).toFixed(4).replace(/0+$/,"").replace(/\.$/,"");
+  const iv=x=>'<i>'+x+'</i>';
+  const an=iv("a")+"<sub>"+iv("n")+"</sub>";
+  const aN=k=>iv("a")+"<sub>"+k+"</sub>";
+
+  /* =====================================================================
+     MODE E: THE ε–N TEST
+     within(n,e): exact test of |a_n − L| < ε, with ε = e = [p, q].
+     mono: |a_n − L| is non-increasing, so N is valid iff within(N, ε).
+     dist(n): HTML for |a_n − L| at a given n.
+     eps: sample values; exists/ref: whether an N exists and the least N.
+     ===================================================================== */
+  const BANK_E = [
+    { seq:an+" = (2"+iv("n")+" + 1)/("+iv("n")+" + 3)", L:"2", Lv:2,
+      term:n=>(2*n+1)/(n+3), mono:true,
+      within:(n,e)=>5n*e[1] < e[0]*(n+3n),
+      dist:n=>{ const d=Q(5n,n+3n); return "5/("+n+" + 3) = "+fmtQ(d)+(d[1]>1n&&!/\./.test(fmtQ(d))?" ≈ "+dec4(approx(d)):""); },
+      distForm:"|"+an+" − 2| = 5/("+iv("n")+" + 3)",
+      eps:[Q(1,2),Q(1,10),Q(1,20)], exists:[true,true,true], ref:[8,48,98],
+      plot:{nMax:120, ylo:0.5, yhi:2.3, yt:[0.5,1,1.5,2]},
+      gen:{opts:[
+        {t:"any "+iv("N")+" &gt; 5/ε", why:"if "+iv("n")+" ≥ "+iv("N")+" &gt; 5/ε, then |"+an+" − 2| = 5/("+iv("n")+" + 3) &lt; 5/"+iv("n")+" ≤ 5/"+iv("N")+" &lt; ε"},
+        {t:"any "+iv("N")+" &gt; 1/ε", why:"for ε = 0.1, "+iv("N")+" = 11 gives |"+aN(11)+" − 2| = 5/14 ≈ 0.3571 ≥ ε"},
+        {t:"any "+iv("N")+" &gt; 2/ε", why:"for ε = 0.1, "+iv("N")+" = 21 gives |"+aN(21)+" − 2| = 5/24 ≈ 0.2083 ≥ ε"},
+        {t:"no valid "+iv("N")+" for some ε", why:"every ε has a valid "+iv("N")+": any "+iv("N")+" &gt; 5/ε"}], ans:0},
+      concl:[true,"the rule “any "+iv("N")+" &gt; 5/ε” gives a valid "+iv("N")+" for every ε &gt; 0"],
+      moral:"The bound 5/("+iv("n")+" + 3) &lt; 5/"+iv("n")+" gives a simpler rule than the exact threshold "+iv("N")+" &gt; 5/ε − 3. Any "+iv("N")+" larger than a valid one is also valid, so a rule need not give the least "+iv("N")+"." },
+
+    { seq:an+" = 1/√"+iv("n"), L:"0", Lv:0,
+      term:n=>1/Math.sqrt(n), mono:true,
+      within:(n,e)=>e[1]*e[1] < e[0]*e[0]*n,
+      dist:n=>{ const r=Math.round(Math.sqrt(Number(n))); return r*r===Number(n) ? "1/√"+n+" = 1/"+r+" = "+fmtQ(Q(1,r)) : "1/√"+n+" ≈ "+dec4(1/Math.sqrt(Number(n))); },
+      distForm:"|"+an+" − 0| = 1/√"+iv("n"),
+      eps:[Q(1,2),Q(1,4),Q(1,10)], exists:[true,true,true], ref:[5,17,101],
+      plot:{nMax:120, ylo:-0.05, yhi:1.05, yt:[0,0.25,0.5,0.75,1]},
+      gen:{opts:[
+        {t:"any "+iv("N")+" &gt; 1/ε²", why:"if "+iv("n")+" ≥ "+iv("N")+" &gt; 1/ε², then √"+iv("n")+" &gt; 1/ε, so 1/√"+iv("n")+" &lt; ε"},
+        {t:"any "+iv("N")+" &gt; 1/ε", why:"for ε = 0.1, "+iv("N")+" = 11 gives 1/√11 ≈ 0.3015 ≥ ε"},
+        {t:"any "+iv("N")+" &gt; 1/√ε", why:"for ε = 0.1, "+iv("N")+" = 4 gives 1/√4 = 0.5 ≥ ε"},
+        {t:"no valid "+iv("N")+" for some ε", why:"every ε has a valid "+iv("N")+": any "+iv("N")+" &gt; 1/ε²"}], ans:0},
+      concl:[true,"the rule “any "+iv("N")+" &gt; 1/ε²” gives a valid "+iv("N")+" for every ε &gt; 0"],
+      moral:"Dividing ε by 10 multiplies the least "+iv("N")+" by about 100. The convergence of 1/√"+iv("n")+" is slow, and the rule must be "+iv("N")+" &gt; 1/ε², not "+iv("N")+" &gt; 1/ε." },
+
+    { seq:an+" = (−1)<sup>"+iv("n")+"</sup>/"+iv("n"), L:"0", Lv:0,
+      term:n=>(n%2?-1:1)/n, mono:true,
+      within:(n,e)=>e[1] < e[0]*n,
+      dist:n=>"1/"+n+" = "+fmtQ(Q(1,n))+(/\./.test(fmtQ(Q(1,n)))?"":" ≈ "+dec4(1/Number(n))),
+      distForm:"|"+an+" − 0| = 1/"+iv("n"),
+      eps:[Q(1,2),Q(1,10),Q(1,25)], exists:[true,true,true], ref:[3,11,26],
+      plot:{nMax:40, ylo:-1.1, yhi:0.65, yt:[-1,-0.5,0,0.5]},
+      gen:{opts:[
+        {t:"any "+iv("N")+" &gt; 1/ε", why:"if "+iv("n")+" ≥ "+iv("N")+" &gt; 1/ε, then |"+an+"| = 1/"+iv("n")+" ≤ 1/"+iv("N")+" &lt; ε"},
+        {t:"any "+iv("N")+" &gt; ε", why:"for ε = 0.5, "+iv("N")+" = 1 gives |"+aN(1)+"| = 1 ≥ ε"},
+        {t:"no valid "+iv("N")+" for some ε, because the terms keep changing sign", why:"the sign does not matter, only the distance |"+an+" − 0| = 1/"+iv("n")+", and any "+iv("N")+" &gt; 1/ε works"}], ans:0},
+      concl:[true,"the rule “any "+iv("N")+" &gt; 1/ε” gives a valid "+iv("N")+" for every ε &gt; 0"],
+      moral:"Convergence concerns only the distance |"+an+" − "+iv("L")+"|. The terms may change sign, and approach the limit from both sides, as here." },
+
+    { seq:an+" = "+iv("n")+"/("+iv("n")+"² + 1)", L:"0", Lv:0,
+      term:n=>n/(n*n+1), mono:true,
+      within:(n,e)=>e[1]*n < e[0]*(n*n+1n),
+      dist:n=>{ const d=Q(n,n*n+1n); return n+"/"+(n*n+1n)+(/\./.test(fmtQ(d))?" = "+fmtQ(d):" ≈ "+dec4(approx(d))); },
+      distForm:"|"+an+" − 0| = "+iv("n")+"/("+iv("n")+"² + 1)",
+      eps:[Q(1,4),Q(1,10),Q(1,20)], exists:[true,true,true], ref:[4,10,20],
+      plot:{nMax:40, ylo:-0.03, yhi:0.55, yt:[0,0.25,0.5]},
+      gen:{opts:[
+        {t:"any "+iv("N")+" &gt; 1/ε", why:"for "+iv("n")+" ≥ "+iv("N")+" &gt; 1/ε, "+iv("n")+"/("+iv("n")+"² + 1) &lt; "+iv("n")+"/"+iv("n")+"² = 1/"+iv("n")+" ≤ 1/"+iv("N")+" &lt; ε"},
+        {t:"any "+iv("N")+" &gt; 1/(2ε)", why:"for ε = 0.1, "+iv("N")+" = 6 gives 6/37 ≈ 0.1622 ≥ ε"},
+        {t:"any "+iv("N")+" &gt; 1/√ε", why:"for ε = 0.1, "+iv("N")+" = 4 gives 4/17 ≈ 0.2353 ≥ ε"},
+        {t:"no valid "+iv("N")+" for some ε", why:"every ε has a valid "+iv("N")+": any "+iv("N")+" &gt; 1/ε"}], ans:0},
+      concl:[true,"the rule “any "+iv("N")+" &gt; 1/ε” gives a valid "+iv("N")+" for every ε &gt; 0"],
+      moral:"A crude bound is enough. The estimate "+iv("n")+"/("+iv("n")+"² + 1) &lt; 1/"+iv("n")+" gives the rule "+iv("N")+" &gt; 1/ε, which is not the least "+iv("N")+" but is always a valid one." },
+
+    { seq:an+" = (−1)<sup>"+iv("n")+"</sup>", L:"1", Lv:1,
+      term:n=>(n%2?-1:1), mono:false,
+      within:(n,e)=> n%2n===0n ? true : 2n*e[1] < e[0],
+      dist:n=> n%2n===0n ? "|1 − 1| = 0" : "|−1 − 1| = 2",
+      distForm:"|"+an+" − 1|, which is 0 for even "+iv("n")+" and 2 for odd "+iv("n"),
+      eps:[Q(3),Q(1),Q(1,2)], exists:[true,false,false], ref:[1,null,null],
+      none:e=>"every odd "+iv("n")+" has |"+an+" − 1| = 2 ≥ ε = "+fmtQ(e)+", and odd "+iv("n")+" occur beyond every "+iv("N"),
+      plot:{nMax:40, ylo:-1.4, yhi:1.4, yt:[-1,0,1]},
+      gen:{opts:[
+        {t:"no valid "+iv("N")+" for ε = 1: every odd "+iv("n")+" has |"+an+" − 1| = 2", why:"odd "+iv("n")+" occur beyond every "+iv("N")+", and one ε without a valid "+iv("N")+" refutes convergence to 1"},
+        {t:"any "+iv("N")+" &gt; 1/ε", why:"for ε = 1, "+iv("N")+" = 2 fails at "+iv("n")+" = 3: |"+aN(3)+" − 1| = 2 ≥ ε"},
+        {t:"any even "+iv("N"), why:"for ε = 1, "+iv("N")+" = 2 fails at "+iv("n")+" = 3, the next term: |"+aN(3)+" − 1| = 2 ≥ ε"}], ans:0},
+      concl:[false,"for ε = 1 no "+iv("N")+" is valid, so "+an+" does not converge to 1"],
+      moral:"For ε = 3 every "+iv("N")+" works, because every term lies within distance 2 of 1. Large values of ε cannot establish convergence; a single small ε with no valid "+iv("N")+" refutes it." }
+  ];
+
+  // Is N valid for sample i? {ok, n} where n is the first failing index.
+  function checkN(it,i,N){
+    const e=it.eps[i];
+    if(it.mono) return it.within(N,e) ? {ok:true} : {ok:false, n:N};
+    if(it.within(N,e) && it.within(N+1n,e)) return {ok:true};
+    return {ok:false, n: it.within(N,e) ? N+1n : N};
+  }
+  const isPosInt=s=>/^\d+$/.test(String(s).trim())&&B(String(s).trim())>0n;
+  function judgeN(it,i,str){
+    const e=it.eps[i], el=fmtQ(e);
+    if(!isPosInt(str)) return {ok:false, text:"“"+str+"” is not a natural number"};
+    const N=B(String(str).trim()), c=checkN(it,i,N);
+    if(c.ok){
+      if(it.mono) return {ok:true, text:iv("N")+" = "+N+": |"+aN(N)+" − "+it.L+"| = "+it.dist(N)+" &lt; ε = "+el+", and |"+an+" − "+it.L+"| does not increase, so every "+iv("n")+" ≥ "+N+" qualifies"};
+      return {ok:true, text:iv("N")+" = "+N+": every term lies within distance 2 of 1, and 2 &lt; ε = "+el+", so every "+iv("n")+" ≥ "+N+" qualifies"};
+    }
+    return {ok:false, text:iv("N")+" = "+N+" fails at "+iv("n")+" = "+c.n+": |"+aN(c.n)+" − "+it.L+"| = "+it.dist(c.n)+" ≥ ε = "+el};
+  }
+
+  /* =====================================================================
+     NOTATION HELPERS FOR MODES C, M, S, W
+     ===================================================================== */
+  const nk=iv("n")+"<sub>"+iv("k")+"</sub>";
+  const ak=s=>iv("a")+"<sub>"+s+"</sub>";
+  const kk=iv("k"), nn=iv("n");
+  const rec=(f,a1,m)=>{ const a=[a1]; for(let i=1;i<m;i++) a.push(f(a[i-1])); return a; };
+  const partial=(g,m)=>{ const a=[]; let s=0; for(let k=1;k<=m;k++){ s+=g(k); a.push(s); } return a; };
+  const tfRow=(q,ans,why)=>({k:"tf",q,ans,why});
+
+  /* =====================================================================
+     MODE C: CLASSIFY
+     ===================================================================== */
+  const BANK_C = [
+    { seq:an+" = √("+nn+" + 1) − √"+nn, term:n=>Math.sqrt(n+1)-Math.sqrt(n),
+      plot:{nMax:40, ylo:-0.03, yhi:0.5, yt:[0,0.25,0.5]},
+      rows:[
+        {k:"mcq", q:"The sequence", ans:0, opts:[
+          {t:"converges to 0", why:"√("+nn+" + 1) − √"+nn+" = 1/(√("+nn+" + 1) + √"+nn+") &lt; 1/(2√"+nn+"), which tends to 0"},
+          {t:"converges to ½", why:"the largest term is "+ak(1)+" = √2 − 1 ≈ 0.4142, and "+an+" &lt; 1/(2√"+nn+") for every "+nn},
+          {t:"diverges to +∞", why:"both √("+nn+" + 1) and √"+nn+" tend to +∞, but their difference 1/(√("+nn+" + 1) + √"+nn+") is at most √2 − 1"},
+          {t:"diverges, but not to ±∞", why:"the sequence converges to 0, since "+an+" &lt; 1/(2√"+nn+")"}]},
+        tfRow("The sequence is bounded",true,"0 &lt; "+an+" ≤ "+ak(1)+" = √2 − 1 for every "+nn)],
+      moral:"“∞ − ∞” is not a value. Rewriting √("+nn+" + 1) − √"+nn+" as 1/(√("+nn+" + 1) + √"+nn+") turns a difference of two divergent sequences into a quotient whose behaviour can be read off." },
+
+    { seq:an+" = (−1)<sup>"+nn+"</sup> "+nn, term:n=>(n%2?-n:n),
+      plot:{nMax:40, ylo:-42, yhi:42, yt:[-40,-20,0,20,40]},
+      rows:[
+        {k:"mcq", q:"The sequence", ans:3, opts:[
+          {t:"converges to 0", why:"|"+an+"| = "+nn+", so the sequence is not even bounded"},
+          {t:"diverges to +∞", why:"every odd term is negative, so "+an+" &gt; 0 fails for infinitely many "+nn},
+          {t:"diverges to −∞", why:"every even term is positive, so "+an+" &lt; 0 fails for infinitely many "+nn},
+          {t:"diverges, but not to ±∞", why:"the sequence is unbounded, but its terms alternate in sign, so it neither stays above every "+iv("M")+" nor stays below every −"+iv("M")}]},
+        tfRow("The sequence is bounded",false,"|"+an+"| = "+nn+" exceeds every bound")],
+      moral:"“Diverges to +∞” is a specific kind of divergence: the terms must eventually exceed every "+iv("M")+". An unbounded sequence need not do that." },
+
+    { seq:an+" = ln "+nn, term:n=>Math.log(n),
+      plot:{nMax:40, ylo:-0.2, yhi:4, yt:[0,1,2,3,4]},
+      rows:[
+        {k:"mcq", q:"The sequence", ans:0, opts:[
+          {t:"diverges to +∞", why:"for every "+iv("M")+", ln "+nn+" &gt; "+iv("M")+" for every "+nn+" &gt; e<sup>"+iv("M")+"</sup>"},
+          {t:"converges, because "+ak(nn+" + 1")+" − "+an+" → 0", why:"the steps ln("+nn+" + 1) − ln "+nn+" = ln(1 + 1/"+nn+") do tend to 0, but ln "+nn+" &gt; "+iv("M")+" for every "+nn+" &gt; e<sup>"+iv("M")+"</sup>, so the sequence is unbounded"},
+          {t:"diverges to −∞", why:"ln "+nn+" ≥ 0 for every "+nn},
+          {t:"diverges, but not to ±∞", why:"the sequence is increasing and unbounded, and such a sequence diverges to +∞"}]},
+        tfRow("The sequence is bounded",false,"ln "+nn+" &gt; "+iv("M")+" for every "+nn+" &gt; e<sup>"+iv("M")+"</sup>")],
+      moral:"The steps "+ak(nn+" + 1")+" − "+an+" = ln(1 + 1/"+nn+") tend to 0, yet the sequence diverges. Shrinking steps do not imply convergence." },
+
+    { seq:an+" = (1 + 1/"+nn+")<sup>"+nn+"</sup>", term:n=>Math.pow(1+1/n,n),
+      plot:{nMax:40, ylo:1.9, yhi:2.8, yt:[2,2.25,2.5,2.75]},
+      rows:[
+        {k:"mcq", q:"The sequence", ans:0, opts:[
+          {t:"converges to e", why:"this is one standard definition of e ≈ 2.71828; the sequence increases and is bounded above by 3"},
+          {t:"converges to 1", why:"1 + 1/"+nn+" → 1, but the exponent grows too. By Bernoulli's inequality, (1 + 1/"+nn+")<sup>"+nn+"</sup> ≥ 1 + "+nn+"·(1/"+nn+") = 2"},
+          {t:"converges to 2", why:ak(2)+" = 9/4 &gt; 2, and the sequence is increasing, so it cannot approach 2"},
+          {t:"diverges to +∞", why:"every term is less than 3"}]},
+        tfRow("The sequence is bounded",true,"2 ≤ "+an+" &lt; 3 for every "+nn)],
+      moral:"“1<sup>∞</sup>” is not a value either: the base tends to 1 while the exponent grows, and the limit depends on how the two balance." },
+
+    { seq:an+" = "+nn+"<sup>1/"+nn+"</sup>", term:n=>Math.pow(n,1/n),
+      plot:{nMax:40, ylo:0.95, yhi:1.5, yt:[1,1.25,1.5]},
+      rows:[
+        {k:"mcq", q:"The sequence", ans:0, opts:[
+          {t:"converges to 1", why:"write "+nn+"<sup>1/"+nn+"</sup> = 1 + "+iv("h")+"<sub>"+nn+"</sub> with "+iv("h")+"<sub>"+nn+"</sub> ≥ 0. For "+nn+" ≥ 2 the binomial theorem gives "+nn+" = (1 + "+iv("h")+"<sub>"+nn+"</sub>)<sup>"+nn+"</sup> ≥ "+nn+"("+nn+" − 1)"+iv("h")+"<sub>"+nn+"</sub>²/2, so "+iv("h")+"<sub>"+nn+"</sub> ≤ √(2/("+nn+" − 1)), which tends to 0"},
+          {t:"converges to 0", why:nn+"<sup>1/"+nn+"</sup> ≥ 1 for every "+nn},
+          {t:"converges to e", why:"every term is at most "+ak(3)+" = 3<sup>1/3</sup> ≈ 1.4422, which is less than e"},
+          {t:"diverges to +∞", why:"every term is at most "+ak(3)+" = 3<sup>1/3</sup> ≈ 1.4422"}]},
+        tfRow("The sequence is bounded",true,"1 ≤ "+an+" ≤ 3<sup>1/3</sup> ≈ 1.4422; the largest term is "+ak(3))],
+      moral:"Here the base grows while the exponent shrinks to 0 (“∞<sup>0</sup>”), and the shrinking exponent wins." }
+  ];
+
+  /* =====================================================================
+     MODE M: MONOTONE AND BOUNDED
+     ===================================================================== */
+  const MQ = {inc:"Increasing", dec:"Decreasing", ev:"Eventually monotone", ba:"Bounded above", bb:"Bounded below",
+              mct:"The monotone convergence theorem guarantees that ("+an+") converges"};
+  const mRows=(a,lim)=>[tfRow(MQ.inc,a.inc[0],a.inc[1]), tfRow(MQ.dec,a.dec[0],a.dec[1]), tfRow(MQ.ev,a.ev[0],a.ev[1]),
+                        tfRow(MQ.ba,a.ba[0],a.ba[1]), tfRow(MQ.bb,a.bb[0],a.bb[1]), tfRow(MQ.mct,a.mct[0],a.mct[1]), lim];
+  const M1=rec(x=>Math.sqrt(2+x),0,200), M2=rec(x=>x/2+1/x,1,200), M4=partial(k=>1/(k*k),200), M5=partial(k=>1/k,200);
+  const BANK_M = [
+    { seq:ak(1)+" = 0, &ensp;"+ak(nn+" + 1")+" = √(2 + "+an+")", term:n=>M1[n-1],
+      note:"Each term is computed from the one before: "+ak(2)+" = √2, "+ak(3)+" = √(2 + √2), and so on.",
+      plot:{nMax:20, ylo:-0.1, yhi:2.2, yt:[0,1,2]},
+      rows:mRows({inc:[true,"by induction 0 ≤ "+an+" &lt; 2, and then "+ak(nn+" + 1")+"² − "+an+"² = 2 + "+an+" − "+an+"² = (2 − "+an+")(1 + "+an+") &gt; 0"],
+                  dec:[false,ak(2)+" = √2 &gt; 0 = "+ak(1)], ev:[true,"it is increasing from the start"],
+                  ba:[true,an+" &lt; 2 for every "+nn+": if "+an+" &lt; 2, then "+ak(nn+" + 1")+" = √(2 + "+an+") &lt; √4 = 2"],
+                  bb:[true,an+" ≥ 0 for every "+nn], mct:[true,"the sequence is increasing and bounded above"]},
+        {k:"mcq", q:"The limit", ans:0, opts:[
+          {t:"2", why:"the limit "+iv("L")+" satisfies "+iv("L")+" = √(2 + "+iv("L")+"), so "+iv("L")+"² − "+iv("L")+" − 2 = 0, and "+iv("L")+" ≥ 0 gives "+iv("L")+" = 2"},
+          {t:"√2", why:ak(2)+" = √2, and the sequence increases strictly after that: "+ak(3)+" = √(2 + √2) ≈ 1.8478"},
+          {t:"−1", why:"−1 solves "+iv("L")+"² − "+iv("L")+" − 2 = 0, but every term is non-negative, so the limit is too"},
+          {t:"there is no limit", why:"the theorem guarantees that the limit exists"}]}),
+      moral:"The theorem gives existence, and the recurrence then gives the value. Passing to the limit in "+ak(nn+" + 1")+" = √(2 + "+an+") is legitimate only once the limit is known to exist." },
+
+    { seq:ak(1)+" = 1, &ensp;"+ak(nn+" + 1")+" = "+an+"/2 + 1/"+an, term:n=>M2[n-1],
+      note:"Each term is computed from the one before: "+ak(2)+" = 1/2 + 1 = 3/2, "+ak(3)+" = 3/4 + 2/3 = 17/12, and so on.",
+      pre:{label:"Uses", text:"the inequality "+iv("x")+"/2 + 1/"+iv("x")+" ≥ √2 for every "+iv("x")+" &gt; 0, which follows from the AM–GM inequality."},
+      plot:{nMax:12, ylo:0.95, yhi:1.55, yt:[1,1.25,1.5]},
+      rows:mRows({inc:[false,ak(3)+" = 17/12 &lt; 3/2 = "+ak(2)], dec:[false,ak(2)+" = 3/2 &gt; 1 = "+ak(1)],
+                  ev:[true,"it is decreasing from "+nn+" = 2: for "+nn+" ≥ 2, "+an+" ≥ √2 by AM–GM, so "+ak(nn+" + 1")+" − "+an+" = (2 − "+an+"²)/(2"+an+") ≤ 0"],
+                  ba:[true,an+" ≤ 3/2 for every "+nn], bb:[true,an+" ≥ 1 for every "+nn+", and "+an+" ≥ √2 for "+nn+" ≥ 2"],
+                  mct:[true,"the sequence is decreasing from "+nn+" = 2 and bounded below, and monotone from some index on is enough"]},
+        {k:"mcq", q:"The limit", ans:0, opts:[
+          {t:"√2", why:"the limit "+iv("L")+" ≥ √2 satisfies "+iv("L")+" = "+iv("L")+"/2 + 1/"+iv("L")+", so "+iv("L")+"² = 2"},
+          {t:"1", why:an+" ≥ √2 for every "+nn+" ≥ 2"},
+          {t:"3/2", why:"the sequence decreases strictly from "+ak(2)+" = 3/2; for example "+ak(3)+" = 17/12"},
+          {t:"there is no limit", why:"the theorem guarantees that the limit exists"}]}),
+      moral:"This is the Babylonian method for √2: every term is rational, yet the limit is not, as in Tool 05. Monotonicity from the second term on is enough for the theorem." },
+
+    { seq:an+" = "+nn+"²/2<sup>"+nn+"</sup>", term:n=>n*n/Math.pow(2,n),
+      plot:{nMax:30, ylo:-0.05, yhi:1.2, yt:[0,0.5,1]},
+      rows:mRows({inc:[false,ak(4)+" = 1 &lt; 9/8 = "+ak(3)], dec:[false,ak(2)+" = 1 &gt; 1/2 = "+ak(1)],
+                  ev:[true,ak(nn+" + 1")+"/"+an+" = ("+nn+" + 1)²/(2"+nn+"²) ≤ 1 exactly when "+nn+" ≥ 3, so the sequence decreases from "+nn+" = 3"],
+                  ba:[true,"the largest term is "+ak(3)+" = 9/8"], bb:[true,"every term is positive"],
+                  mct:[true,"the sequence is decreasing from "+nn+" = 3 and bounded below by 0"]},
+        {k:"mcq", q:"The limit", ans:0, opts:[
+          {t:"0", why:"the limit "+iv("L")+" satisfies "+iv("L")+" = lim "+ak(nn+" + 1")+" = lim "+an+"·("+nn+" + 1)²/(2"+nn+"²) = "+iv("L")+"/2, so "+iv("L")+" = 0"},
+          {t:"9/8", why:"9/8 = "+ak(3)+" is the largest term, and the sequence decreases strictly from there"},
+          {t:"1/2", why:ak(10)+" = 100/1024 ≈ 0.0977 &lt; 1/2, and the sequence keeps decreasing"},
+          {t:"there is no limit", why:"the theorem guarantees that the limit exists"}]}),
+      moral:"The first few terms can mislead: the sequence rises before it falls. The theorem only needs monotonicity from some index on." },
+
+    { seq:an+" = 1 + 1/4 + 1/9 + ⋯ + 1/"+nn+"²", term:n=>M4[n-1],
+      plot:{nMax:40, ylo:0.95, yhi:2.05, yt:[1,1.5,2]},
+      rows:mRows({inc:[true,ak(nn+" + 1")+" − "+an+" = 1/("+nn+" + 1)² &gt; 0"], dec:[false,ak(2)+" = 5/4 &gt; 1 = "+ak(1)],
+                  ev:[true,"it is increasing"],
+                  ba:[true,"for "+kk+" ≥ 2, 1/"+kk+"² &lt; 1/("+kk+" − 1) − 1/"+kk+", and the sum telescopes: "+an+" ≤ 2 − 1/"+nn+" &lt; 2"],
+                  bb:[true,an+" ≥ 1"], mct:[true,"the sequence is increasing and bounded above by 2"]},
+        {k:"mcq", q:"What the theorem tells you about the limit", ans:0, opts:[
+          {t:"it exists, and is at most 2", why:"the limit is the supremum of the "+an+", and every "+an+" &lt; 2. Its value, π²/6 ≈ 1.6449, is a separate result, due to Euler"},
+          {t:"it equals 2", why:"2 is an upper bound, but not the least one: the limit is π²/6 ≈ 1.6449"},
+          {t:"nothing, because the sequence is not decreasing", why:"increasing and bounded above is one of the two cases the theorem covers"}]}),
+      moral:"The monotone convergence theorem proves that a limit exists without saying what it is. Here the value needed a separate and much harder argument." },
+
+    { seq:an+" = 1 + 1/2 + 1/3 + ⋯ + 1/"+nn, term:n=>M5[n-1],
+      plot:{nMax:40, ylo:0.9, yhi:4.4, yt:[1,2,3,4]},
+      rows:mRows({inc:[true,ak(nn+" + 1")+" − "+an+" = 1/("+nn+" + 1) &gt; 0"], dec:[false,ak(2)+" = 3/2 &gt; 1 = "+ak(1)],
+                  ev:[true,"it is increasing"],
+                  ba:[false,"grouping the terms in blocks of 1, 2, 4, 8, … gives "+ak("2<sup>"+kk+"</sup>")+" ≥ 1 + "+kk+"/2, which exceeds every bound"],
+                  bb:[true,an+" ≥ 1"], mct:[false,"the sequence is not bounded above, so the theorem does not apply"]},
+        {k:"mcq", q:"The limit", ans:0, opts:[
+          {t:"there is none: "+an+" → +∞", why:"an increasing sequence that is not bounded above diverges to +∞"},
+          {t:"2", why:ak(4)+" = 25/12 &gt; 2, and the sequence increases"},
+          {t:"π²/6", why:"π²/6 is the limit of 1 + 1/4 + 1/9 + ⋯; here "+ak(4)+" = 25/12 ≈ 2.083 already exceeds π²/6 ≈ 1.645"}]}),
+      moral:"Compare with the previous item: here too the added terms tend to 0, yet the sums diverge. Boundedness is the hypothesis that fails." }
+  ];
+
+  /* =====================================================================
+     MODE S: SUBSEQUENCES
+     A rule row is an mcq with a shared option list (kept in order) and hl,
+     the index rule, used to highlight the subsequence on the plot.
+     ===================================================================== */
+  const rule=(lab,opts,ans,why,hl)=>({k:"mcq", q:"With "+nk+" = "+lab+", the sequence ("+ak(nk)+")", lab, opts, ans, why, hl, keep:true, sent:true});
+  const multi=(q,opts,ans,why)=>({k:"multi", q, opts, ans, why});
+  const ruleOpts=lims=>["is not a subsequence"].concat(lims.map(l=>"converges to "+l)).concat(["has no limit"]);
+  const SUBQ="Every subsequential limit of ("+an+")";
+  const COS6=[1,0.5,-0.5,-1,-0.5,0.5];
+  const O1=ruleOpts(["−1","0","1"]), O2=ruleOpts(["−1","½","1"]), O3=ruleOpts(["0","1","2"]), O4=ruleOpts(["−1","0","1"]), O5=ruleOpts(["0","½","1"]);
+  const BANK_S = [
+    { seq:an+" = (−1)<sup>"+nn+"</sup>(1 − 1/"+nn+")", term:n=>(n%2?-1:1)*(1-1/n),
+      plot:{nMax:40, ylo:-1.1, yhi:1.1, yt:[-1,0,1]},
+      rows:[ rule("2"+kk,O1,3,ak("2"+kk)+" = 1 − 1/(2"+kk+") → 1",k=>2*k),
+             rule("2"+kk+" − 1",O1,1,ak("2"+kk+" − 1")+" = −(1 − 1/(2"+kk+" − 1)) → −1",k=>2*k-1),
+             rule("⌊"+kk+"/2⌋ + 1",O1,0,iv("n")+"<sub>2</sub> = "+iv("n")+"<sub>3</sub> = 2: the indices must increase strictly",k=>Math.floor(k/2)+1),
+             multi(SUBQ,["−1","0","1"],[0,2],["the odd terms converge to −1","no subsequence converges to 0: |"+an+"| = 1 − 1/"+nn+" ≥ 1/2 for "+nn+" ≥ 2","the even terms converge to 1"]),
+             tfRow("("+an+") converges",false,"it has subsequences with different limits, −1 and 1, while every subsequence of a convergent sequence converges to its limit")],
+      moral:"Every subsequence contains infinitely many odd or infinitely many even terms, so −1 and 1 are the only subsequential limits." },
+
+    { seq:an+" = cos("+nn+"π/3)", term:n=>COS6[n%6],
+      plot:{nMax:30, ylo:-1.15, yhi:1.15, yt:[-1,-0.5,0,0.5,1]},
+      rows:[ rule("6"+kk,O2,3,ak("6"+kk)+" = cos(2"+kk+"π) = 1 for every "+kk,k=>6*k),
+             rule("3"+kk,O2,4,ak("3"+kk)+" = cos("+kk+"π) = (−1)<sup>"+kk+"</sup> alternates between −1 and 1",k=>3*k),
+             rule("6"+kk+" − 1",O2,2,ak("6"+kk+" − 1")+" = cos(2"+kk+"π − π/3) = ½ for every "+kk,k=>6*k-1),
+             multi(SUBQ,["−1","−½","0","½","1"],[0,1,3,4],[ak("6"+kk+" − 3")+" = −1",ak("6"+kk+" − 2")+" = −½","cos("+nn+"π/3) takes only the values ±½ and ±1, so no subsequence converges to 0",ak("6"+kk+" − 1")+" = ½",ak("6"+kk)+" = 1"]),
+             tfRow("("+an+") converges",false,"it has subsequences converging to −1 and to 1")],
+      moral:"A sequence that takes finitely many values, each infinitely often, has exactly those values as its subsequential limits." },
+
+    { seq:an+" = ("+nn+" mod 3) + 1/"+nn, term:n=>(n%3)+1/n,
+      note:"Here "+nn+" mod 3 is the remainder when "+nn+" is divided by 3.",
+      plot:{nMax:30, ylo:-0.1, yhi:3.1, yt:[0,1,2,3]},
+      rows:[ rule("3"+kk,O3,1,"3"+kk+" mod 3 = 0, so "+ak("3"+kk)+" = 1/(3"+kk+") → 0",k=>3*k),
+             rule("3"+kk+" + 1",O3,2,ak("3"+kk+" + 1")+" = 1 + 1/(3"+kk+" + 1) → 1",k=>3*k+1),
+             rule(kk,O3,4,nk+" = "+kk+" gives the whole sequence, which is a subsequence of itself; it has no limit, since it has subsequences converging to 0 and to 1",k=>k),
+             multi(SUBQ,["0","1","2","3"],[0,1,2],[ak("3"+kk)+" → 0",ak("3"+kk+" + 1")+" → 1",ak("3"+kk+" + 2")+" = 2 + 1/(3"+kk+" + 2) → 2","every term is at most "+ak(2)+" = 5/2, so no subsequence converges to 3"]),
+             tfRow("("+an+") converges",false,"it has subsequences converging to 0, 1 and 2")],
+      moral:"The sequence itself, with "+nk+" = "+kk+", is one of its subsequences. So a convergent sequence must agree with all of them." },
+
+    { seq:an+" = sin("+nn+"π/2)/"+nn, term:n=>[0,1,0,-1][n%4]/n,
+      plot:{nMax:40, ylo:-0.4, yhi:1.05, yt:[0,0.5,1]},
+      rows:[ rule("4"+kk+" + 1",O4,2,ak("4"+kk+" + 1")+" = sin(2"+kk+"π + π/2)/(4"+kk+" + 1) = 1/(4"+kk+" + 1) → 0",k=>4*k+1),
+             rule("2"+kk,O4,2,ak("2"+kk)+" = sin("+kk+"π)/(2"+kk+") = 0 for every "+kk,k=>2*k),
+             rule(kk+"²",O4,2,"|"+ak(kk+"²")+"| ≤ 1/"+kk+"² → 0",k=>k*k),
+             multi(SUBQ,["−1","0","1"],[1],["|"+an+"| ≤ 1/"+nn+" → 0, so every subsequence converges to 0","the whole sequence converges to 0","|"+an+"| ≤ 1/"+nn+" → 0, so every subsequence converges to 0"]),
+             tfRow("("+an+") converges",true,"|"+an+"| ≤ 1/"+nn+" → 0")],
+      moral:"When the sequence converges, every subsequence converges to the same limit, so there is exactly one subsequential limit." },
+
+    { seq:an+" = "+nn+"/("+nn+" + 1)", term:n=>n/(n+1),
+      plot:{nMax:40, ylo:0.45, yhi:1.05, yt:[0.5,0.75,1]},
+      rows:[ rule("2<sup>"+kk+"</sup>",O5,3,nk+" = 2<sup>"+kk+"</sup> increases strictly, and "+ak("2<sup>"+kk+"</sup>")+" = 2<sup>"+kk+"</sup>/(2<sup>"+kk+"</sup> + 1) → 1",k=>Math.pow(2,k)),
+             rule(kk+" − 1",O5,0,iv("n")+"<sub>1</sub> = 0 is not a natural number, so "+ak(0)+" is not a term",k=>k-1),
+             rule("2"+kk+" + (−1)<sup>"+kk+"</sup>",O5,0,iv("n")+"<sub>2</sub> = "+iv("n")+"<sub>3</sub> = 5: the indices must increase strictly",k=>2*k+(k%2?-1:1)),
+             multi(SUBQ,["0","½","1"],[2],["every term is at least ½","½ = "+ak(1)+", but the later terms increase towards 1, so no subsequence converges to ½","the whole sequence converges to 1"]),
+             tfRow("("+an+") converges",true,an+" = 1 − 1/("+nn+" + 1) → 1")],
+      moral:"A subsequence uses infinitely many indices, all natural numbers, in strictly increasing order. Repeating an index or stepping back is not allowed." }
+  ];
+
+  /* =====================================================================
+     MODE W: BOLZANO–WEIERSTRASS (items 1–4) AND THE BISECTION GAME (item 5)
+     ===================================================================== */
+  const SQ2="1.4142135623730950488016887242096980785696";
+  const trunc=n=>Number(SQ2.slice(0, n===1?1:n+1));
+  const piece=(r,lim,dir,f,lab)=>({r,lim,dir,f,lab});
+  const BIS = { pieces:[
+      piece(1n,Q(1,3),1,n=>add(Q(1,3),Q(1,n+2n)),nn+" = 3"+kk+" + 1"),
+      piece(2n,Q(3,4),-1,n=>sub(Q(3,4),Q(1,n+3n)),nn+" = 3"+kk+" + 2"),
+      piece(0n,Q(0),1,n=>Q(1,n+1n),nn+" = 3"+kk)],
+    steps:4, finals:["0","1/3","1/2","3/4"] };
+  const BANK_W = [
+    { seq:an+" = (−1)<sup>"+nn+"</sup> "+nn, term:n=>(n%2?-n:n),
+      plot:{nMax:40, ylo:-42, yhi:42, yt:[-40,-20,0,20,40]},
+      rows:[ tfRow("The sequence is bounded",false,"|"+an+"| = "+nn),
+             tfRow("The Bolzano–Weierstrass theorem applies",false,"the sequence is not bounded"),
+             {k:"mcq", q:"A convergent subsequence", ans:0, opts:[
+               {t:"none exists", why:"every subsequence has |"+ak(nk)+"| = "+nk+" ≥ "+kk+", so it is unbounded and cannot converge"},
+               {t:nk+" = 2"+kk, why:ak("2"+kk)+" = 2"+kk+" → +∞"},
+               {t:nk+" = 2"+kk+" − 1", why:ak("2"+kk+" − 1")+" = −(2"+kk+" − 1) → −∞"}]}],
+      moral:"Here the hypothesis of the theorem fails, and so does its conclusion. The next item shows that this need not happen." },
+
+    { seq:an+" = "+nn+" for odd "+nn+", &ensp;"+an+" = 1/"+nn+" for even "+nn, term:n=>(n%2?n:1/n),
+      plot:{nMax:40, ylo:-1.5, yhi:42, yt:[0,20,40]},
+      rows:[ tfRow("The sequence is bounded",false,"the odd terms "+ak("2"+kk+" − 1")+" = 2"+kk+" − 1 exceed every bound"),
+             tfRow("The Bolzano–Weierstrass theorem applies",false,"the sequence is not bounded"),
+             {k:"mcq", q:"A convergent subsequence", ans:1, opts:[
+               {t:"none exists", why:"the even terms converge: "+ak("2"+kk)+" = 1/(2"+kk+") → 0"},
+               {t:nk+" = 2"+kk, why:ak("2"+kk)+" = 1/(2"+kk+") → 0"},
+               {t:nk+" = 2"+kk+" − 1", why:ak("2"+kk+" − 1")+" = 2"+kk+" − 1 → +∞"}]}],
+      moral:"The theorem's hypothesis is sufficient, not necessary: an unbounded sequence may still have a convergent subsequence. When the hypothesis fails, the theorem says nothing either way." },
+
+    { seq:an+" = sin "+nn+" &ensp;("+nn+" in radians)", term:n=>Math.sin(n),
+      plot:{nMax:60, ylo:-1.1, yhi:1.1, yt:[-1,0,1]},
+      rows:[ tfRow("The sequence is bounded",true,"|sin "+nn+"| ≤ 1"),
+             tfRow("The Bolzano–Weierstrass theorem applies",true,"the sequence is bounded"),
+             {k:"mcq", q:"A convergent subsequence", ans:0, opts:[
+               {t:"one exists, but the theorem does not say which", why:"the theorem guarantees existence only. One can be found, for example from the best rational approximations of 2π, but the theorem itself does not name it"},
+               {t:"none exists", why:"the sequence is bounded, so the theorem guarantees one"},
+               {t:nk+" = 2"+kk, why:"because π is irrational, the values sin(2"+kk+") come arbitrarily close to every number in [−1, 1], so they do not converge"},
+               {t:"the "+nn+" with sin "+nn+" &gt; 0, in increasing order", why:"by the same argument, these values come arbitrarily close to every number in [0, 1], so they do not converge"}]}],
+      moral:"Bolzano–Weierstrass is an existence theorem: it guarantees a convergent subsequence without constructing one." },
+
+    { seq:an+" = √2 truncated to "+nn+" − 1 decimal places: 1, 1.4, 1.41, 1.414, …", term:n=>trunc(n),
+      note:"Every term is a rational number. This item asks whether the theorem holds in ℚ.",
+      plot:{nMax:12, ylo:0.95, yhi:1.45, yt:[1,1.2,1.4]},
+      rows:[ tfRow("("+an+") is a bounded sequence of rational numbers",true,"each "+an+" is a terminating decimal, and 1 ≤ "+an+" ≤ 2"),
+             tfRow("Some subsequence converges to a rational number",false,"the sequence increases to √2, so every subsequence converges to √2, which is irrational"),
+             {k:"mcq", q:"So, in ℚ, the Bolzano–Weierstrass theorem", ans:0, opts:[
+               {t:"fails, because ℚ is not complete", why:"a bounded sequence of rational numbers need not have a subsequence converging in ℚ. The theorem depends on the completeness of ℝ"},
+               {t:"holds, because the sequence is bounded", why:"the sequence is bounded, yet no subsequence converges to a rational number"},
+               {t:"fails, because the sequence is not monotone", why:"the sequence is increasing, and monotonicity is not a hypothesis of the theorem anyway"}]}],
+      moral:"Every proof of Bolzano–Weierstrass uses completeness, through nested intervals or suprema. In ℚ, as in Tool 05, the gap at √2 breaks it." },
+
+    { kind:"bisect", bis:BIS,
+      seq:an+" = 1/3 + 1/("+nn+" + 2) if "+nn+" = 3"+kk+" + 1; &ensp;3/4 − 1/("+nn+" + 3) if "+nn+" = 3"+kk+" + 2; &ensp;1/("+nn+" + 1) if "+nn+" = 3"+kk,
+      pre:{label:"Assumes", text:"you have seen the bisection proof of the Bolzano–Weierstrass theorem: halve an interval that contains every term, keep a half that contains infinitely many terms, and repeat."},
+      moral:"Each chosen interval contains infinitely many terms, and the intervals are nested with lengths 1/2<sup>"+kk+"</sup>. Completeness gives a point common to all of them, and picking one term in each interval, with increasing indices, gives a subsequence converging to it. Where both halves qualified, a different choice leads to a different subsequential limit." }
+  ];
+
+  const BANK = {E:BANK_E, C:BANK_C, M:BANK_M, S:BANK_S, W:BANK_W};
+  const INSTR = {
+    E:"aₙ → L means: for every ε > 0 there is N ∈ ℕ with |aₙ − L| < ε for every n ≥ N. For each sample ε, enter such an N or say that none exists; choose a rule that works for every ε, or say that one fails; then decide. Sample values of ε can refute convergence, but they cannot establish it.",
+    C:"Decide how each sequence behaves. aₙ → +∞ means: for every M there is N with aₙ > M for every n ≥ N; similarly for −∞. A sequence that neither converges nor diverges to ±∞ diverges in some other way.",
+    M:"Increasing means aₙ₊₁ ≥ aₙ for every n, and decreasing means aₙ₊₁ ≤ aₙ for every n; eventually monotone means increasing or decreasing from some index on. The monotone convergence theorem says that a monotone, bounded sequence converges; it applies equally to a sequence that is monotone from some index on.",
+    S:"A subsequence of (aₙ) is a sequence (aₙₖ) with natural numbers n₁ < n₂ < n₃ < ⋯. For each index rule nₖ, decide whether (aₙₖ) is a subsequence of (aₙ) and, if it is, where it goes. Then select every subsequential limit, and decide whether (aₙ) converges. Tap a rule to highlight its terms on the plot.",
+    W:"The Bolzano–Weierstrass theorem: every bounded sequence of real numbers has a convergent subsequence. Answer each question; where no convergent subsequence exists, say so."
+  };
+  const BIS_INSTR="Start with [0, 1], which contains every term. At each step, choose a half of the current interval that contains infinitely many terms. After four steps, say which number the intervals close in on.";
+  const FBHINT = {
+    E:"Complete every row and press Check. A wrong N is shown the first n at which a term lies outside the band.",
+    C:"Answer both questions and press Check. Each wrong choice is refuted.",
+    M:"Answer every question and press Check. Each property comes with its reason or a counterexample.",
+    S:"Answer every question and press Check. Each answer is justified from the formula for the sequence.",
+    W:"Answer every question and press Check. Each answer is justified."
+  };
+  const BIS_HINT="Choose a half. A half with only finitely many terms is rejected, with the count of terms it contains; choose again.";
+
+  /* =====================================================================
+     PLOTS
+     ===================================================================== */
+  const fx=v=>v.toFixed(1);
+  function plotSVG(it,e,N,hl){
+    const W=560, H=250, pl=46, pr=14, pt=14, pb=30, P=it.plot;
+    const X=n=>pl+(n-0.5)/P.nMax*(W-pl-pr), Y=v=>pt+(P.yhi-v)/(P.yhi-P.ylo)*(H-pt-pb);
+    const clampY=v=>Math.max(pt,Math.min(H-pb,v));
+    const lab=v=>(v<0?"−":"")+Math.abs(v);
+    let g='<rect x="'+pl+'" y="'+pt+'" width="'+(W-pl-pr)+'" height="'+(H-pt-pb)+'" fill="#fffdf9" stroke="#e5e0d8"/>';
+    P.yt.forEach(v=>{ g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+fx(Y(v))+'" y2="'+fx(Y(v))+'" stroke="#efe9df"/><text x="'+(pl-6)+'" y="'+fx(Y(v)+3.5)+'" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="10" fill="#8a8276">'+lab(v)+'</text>'; });
+    const step=P.nMax>60?20:(P.nMax>20?10:(P.nMax>12?5:2));
+    for(let n=step;n<=P.nMax;n+=step) g+='<line x1="'+fx(X(n))+'" x2="'+fx(X(n))+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#efe9df"/><text x="'+fx(X(n))+'" y="'+(H-pb+14)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#8a8276">'+n+'</text>';
+    g+='<text x="'+fx(X(1))+'" y="'+(H-pb+14)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#8a8276">1</text>';
+    if(e){ const ev=approx(e), y1=clampY(Y(it.Lv+ev)), y2=clampY(Y(it.Lv-ev));
+      g+='<rect x="'+pl+'" y="'+fx(y1)+'" width="'+(W-pl-pr)+'" height="'+fx(Math.max(1,y2-y1))+'" fill="rgba(90,27,166,0.12)"/>'; }
+    if(it.Lv!==undefined) g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+fx(Y(it.Lv))+'" y2="'+fx(Y(it.Lv))+'" stroke="#9CAF88" stroke-width="1.4" stroke-dasharray="4 3"/>';
+    const Nn = N!==null && N!==undefined && N<=P.nMax ? N : null;
+    if(Nn!==null) g+='<line x1="'+fx(X(Nn)-3)+'" x2="'+fx(X(Nn)-3)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#A03A2C" stroke-width="1.2" stroke-dasharray="3 3"/><text x="'+fx(X(Nn)-1)+'" y="'+(pt+11)+'" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="13" fill="#A03A2C" paint-order="stroke" stroke="#fffdf9" stroke-width="3">N</text>';
+    const r=P.nMax>60?2.3:3;
+    for(let n=1;n<=P.nMax;n++){
+      const v=it.term(n); if(!(v>=P.ylo&&v<=P.yhi)) continue;
+      let fill="#8a8276", rr=r*0.85;
+      if(Nn!==null && e && n>=N){ fill = it.within(B(n),e) ? "#5A1BA6" : "#A03A2C"; rr=r; }
+      if(hl && hl.has(n)){ fill="#5A1BA6"; rr=r*1.15; }
+      g+='<circle cx="'+fx(X(n))+'" cy="'+fx(Y(v))+'" r="'+rr+'" fill="'+fill+'"/>';
+    }
+    g+='<text x="'+(W-pr)+'" y="'+(H-4)+'" text-anchor="end" font-family="STIX Two Text,Georgia,serif" font-style="italic" font-size="13" fill="#221d16">n</text>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" class="seqplot" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Plot of the first terms of the sequence">'+g+'</svg>';
+  }
+  function plotNote(it,N,e){
+    const P=it.plot, band='Shaded band: '+iv("L")+' ± ε, for ε = '+fmtQ(e)+'. ';
+    if(N===null) return band+'The plot shows only the first '+P.nMax+' terms. Enter an '+iv("N")+' to colour the plotted terms from '+iv("N")+' on.';
+    if(N>P.nMax) return band+iv("N")+' = '+N+' lies beyond the plotted terms, which stop at '+iv("n")+' = '+P.nMax+'.';
+    return band+'The plot shows only the first '+P.nMax+' terms. From '+iv("N")+' on: <span class="sw in"></span> inside the band, <span class="sw out"></span> outside it.';
+  }
+
+  /* ---------- bisection ---------- */
+  const fr=q=>q[1]===1n ? String(q[0]) : q[0]+"/"+q[1];
+  const ivl=(c,d)=>"["+fr(c)+", "+fr(d)+"]";
+  function infinitely(bis,c,d){
+    return bis.pieces.filter(p=> (cmp(c,p.lim)<0 && cmp(p.lim,d)<0) || (cmp(p.lim,c)===0 && p.dir>0) || (cmp(p.lim,d)===0 && p.dir<0));
+  }
+  function termQ(bis,n){ const p=bis.pieces.find(p=>B(n)%3n===p.r); return p.f(B(n)); }
+  function countIn(bis,c,d,M){ let k=0, last=0; for(let n=1;n<=M;n++){ const v=termQ(bis,n); if(cmp(c,v)<=0&&cmp(v,d)<=0){ k++; last=n; } } return {k,last}; }
+  function bisFinal(bis,c,d){ const ps=bis.pieces.filter(p=>cmp(c,p.lim)<=0&&cmp(p.lim,d)<=0); return ps.length===1 ? fr(ps[0].lim) : null; }
+  function bisectSVG(it){
+    const bis=it.bis, W=560, H=230, pl=20, pr=20, pt=12, pb=40, rows=90;
+    const X=v=>pl+v*(W-pl-pr), Y=n=>pt+(n-1)/(rows-1)*(H-pt-pb);
+    let g='<rect x="'+pl+'" y="'+pt+'" width="'+(W-pl-pr)+'" height="'+(H-pt-pb)+'" fill="#fffdf9" stroke="#e5e0d8"/>';
+    st.path.forEach(([c,d],i)=>{ const last=i===st.path.length-1;
+      g+='<rect x="'+fx(X(approx(c)))+'" y="'+pt+'" width="'+fx(X(approx(d))-X(approx(c)))+'" height="'+(H-pt-pb)+'" fill="rgba(90,27,166,'+(last?0.16:0.05)+')" stroke="'+(last?'#5A1BA6':'none')+'" stroke-width="1.2"/>'; });
+    if(st.path.length<=bis.steps){ const [c,d]=st.path[st.path.length-1], m=(approx(c)+approx(d))/2;
+      if(st.path.length<=bis.steps && !st.done) g+='<line x1="'+fx(X(m))+'" x2="'+fx(X(m))+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#A03A2C" stroke-dasharray="3 3"/>'; }
+    for(let n=1;n<=rows;n++){ const v=approx(termQ(bis,n)); g+='<circle cx="'+fx(X(v))+'" cy="'+fx(Y(n))+'" r="2.2" fill="#3a3a3a"/>'; }
+    for(let j=0;j<=8;j++){ const v=j/8; g+='<line x1="'+fx(X(v))+'" x2="'+fx(X(v))+'" y1="'+(H-pb)+'" y2="'+(H-pb+5)+'" stroke="#221d16"/>';
+      if(j%2===0) g+='<text x="'+fx(X(v))+'" y="'+(H-pb+18)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#6b6358">'+["0","1/4","1/2","3/4","1"][j/2]+'</text>'; }
+    g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="#221d16" stroke-width="1.4"/>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" class="seqplot" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Terms of the sequence on the interval from 0 to 1, with the chosen intervals">'+g+'</svg>';
+  }
+  /* =====================================================================
+     UI
+     ===================================================================== */
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const plain=s=>String(s).replace(/<[^>]+>/g,"");
+  const optT=o=>typeof o==="string"?o:o.t;
+  let mode="E";
+  const idx={E:0,C:0,M:0,S:0,W:0};
+  let st={};
+  const stats={attempted:new Set(), solved:new Set(), revealed:new Set()};
+  const key=()=>mode+idx[mode];
+  const item=()=>BANK[mode][idx[mode]];
+  const markSolved=k=>{ if(!stats.revealed.has(k)) stats.solved.add(k); };
+
+  function fresh(){
+    const it=item();
+    if(mode==="E") st={w:it.eps.map(()=>""), none:it.eps.map(()=>false), gen:undefined, concl:undefined, focus:0};
+    else if(it.kind==="bisect") st={path:[[Q(0),Q(1)]], log:[], wrong:0, final:undefined, done:false};
+    else st={ans:it.rows.map(r=>r.k==="multi"?new Set():undefined), hl:null};
+  }
+  function tf(name,cur){ return '<span class="tf"><button data-tf="'+name+'" data-val="1" class="'+(cur===true?'on':'')+'">True</button><button data-tf="'+name+'" data-val="0" class="'+(cur===false?'on':'')+'">False</button></span>'; }
+  const prereqHTML=it=>it.pre ? '<p class="prereq"><b>'+it.pre.label+'</b> '+it.pre.text+'</p>' : '';
+
+  /* ---------- mode E ---------- */
+  function focusN(){ const s=st.w[st.focus]; return (!st.none[st.focus] && isPosInt(s)) ? Number(s.trim()) : null; }
+  function drawPlotE(){ const it=item(), N=focusN();
+    $("plotwrap").innerHTML=plotSVG(it,it.eps[st.focus],N,null)+'<p class="gcap" style="text-align:left">'+plotNote(it,N,it.eps[st.focus])+'</p>'; }
+  function renderE(it){
+    let h=prereqHTML(it)+'<div class="lbl">The sequence and the candidate limit</div><div class="ineq">'+it.seq+', &ensp;<i>L</i> = '+it.L+'</div>';
+    h+='<p class="gcap" style="text-align:left;margin:2px 0 8px">'+it.distForm+'</p>';
+    h+='<div id="plotwrap" class="diagram plotwrap"></div><div class="rows">';
+    it.eps.forEach((e,i)=>{
+      h+='<div class="qrow'+(st.focus===i?' focus':'')+'" data-row="e'+i+'" data-focus="'+i+'"><span class="qname">ε = '+fmtQ(e)+': find <i>N</i> with |'+an+' − '+it.L+'| &lt; ε for every <i>n</i> ≥ <i>N</i></span>'+
+         '<span class="wit"><label><i>N</i> = <input type="text" inputmode="numeric" data-w="'+i+'" value="'+esc(st.w[i])+'" '+(st.none[i]?'disabled':'')+' autocomplete="off"></label>'+
+         '<button class="chip none'+(st.none[i]?' on':'')+'" data-none="'+i+'">None exists</button></span></div>';
+    });
+    const order=it.gen.opts.map((_,j)=>j).sort((p,q)=>plain(it.gen.opts[p].t).localeCompare(plain(it.gen.opts[q].t)));
+    h+='<div class="qrow" data-row="gen"><span class="qname">For every ε &gt; 0: choose a rule that always gives a valid <i>N</i>, or say that one fails</span><span class="chips">'+order.map(j=>'<button class="chip'+(st.gen===j?' on':'')+'" data-gen="'+j+'">'+it.gen.opts[j].t+'</button>').join("")+'</span></div>';
+    h+='<div class="qrow" data-row="concl"><span class="qname">So '+an+' → '+it.L+'</span>'+tf("concl",st.concl)+'</div></div>';
+    h+='<p class="gcap" style="text-align:left">Tap a row to show its ε-band on the plot.</p>';
+    $("ex").innerHTML=h; drawPlotE();
+  }
+  function setFocus(i){ if(st.focus===i) return; st.focus=i;
+    document.querySelectorAll("#ex .qrow[data-focus]").forEach(r=>r.classList.toggle("focus",+r.dataset.focus===i)); drawPlotE(); }
+
+  /* ---------- question rows (modes C, M, S, W) ---------- */
+  function rowOrder(r){ const o=r.opts.map((_,j)=>j); if(!r.keep) o.sort((p,q)=>plain(optT(r.opts[p])).localeCompare(plain(optT(r.opts[q])))); return o; }
+  function hlSet(it){ if(st.hl===null) return null; const r=it.rows[st.hl], s=new Set();
+    for(let k=1;k<=400;k++){ const n=r.hl(k); if(n>=1&&n<=it.plot.nMax) s.add(n); } return s; }
+  function drawPlotRows(it){
+    const hs=hlSet(it);
+    let c='The plot shows only the first '+it.plot.nMax+' terms, '+ak(1)+', …, '+ak(it.plot.nMax)+'. The questions concern the whole sequence ('+an+').';
+    if(hs) c+=' Highlighted: the terms with index '+nk+' = '+it.rows[st.hl].lab+'.';
+    $("plotwrap").innerHTML=plotSVG(it,null,null,hs)+'<p class="gcap" style="text-align:left">'+c+'</p>';
+  }
+  function renderRows(it){
+    let h=prereqHTML(it)+'<div class="lbl">The sequence</div><div class="ineq">'+it.seq+'</div>';
+    if(it.note) h+='<p class="gcap" style="text-align:left;margin:2px 0 8px">'+it.note+'</p>';
+    h+='<div id="plotwrap" class="diagram plotwrap"></div><div class="rows">';
+    it.rows.forEach((r,i)=>{
+      h+='<div class="qrow'+(r.hl&&st.hl===i?' focus':'')+'" data-row="'+i+'"'+(r.hl?' data-hl="'+i+'"':'')+'><span class="qname">'+r.q+'</span>';
+      if(r.k==="tf") h+=tf("r"+i,st.ans[i]);
+      else h+='<span class="chips">'+rowOrder(r).map(j=>{ const on = r.k==="multi" ? st.ans[i].has(j) : st.ans[i]===j;
+        return '<button class="chip'+(on?' on':'')+'" data-r="'+i+'" data-opt="'+j+'">'+optT(r.opts[j])+'</button>'; }).join("")+'</span>';
+      h+='</div>';
+    });
+    h+='</div>';
+    if(mode==="S") h+='<p class="gcap" style="text-align:left">Tap a rule to highlight its terms on the plot. For the last question, select every value that applies.</p>';
+    $("ex").innerHTML=h; drawPlotRows(it);
+  }
+
+  /* ---------- bisection game ---------- */
+  const half=Q(1,2);
+  function current(){ return st.path[st.path.length-1]; }
+  function pieceWhy(p,lo,hi){
+    const lim=fr(p.lim);
+    if(cmp(lo,p.lim)<0 && cmp(p.lim,hi)<0) return "the terms with "+p.lab+" converge to "+lim+", which lies inside "+ivl(lo,hi);
+    return "the terms with "+p.lab+" converge to "+lim+" from "+(p.dir>0?"above":"below")+", and "+lim+" is the "+(p.dir>0?"left":"right")+" endpoint of "+ivl(lo,hi);
+  }
+  function renderBisect(it){
+    const bis=it.bis, [c,d]=current(), m=mul(add(c,d),half);
+    let h=prereqHTML(it)+'<div class="lbl">The sequence</div><div class="ineq bis">'+it.seq+'</div>';
+    h+='<div class="diagram plotwrap">'+bisectSVG(it)+'<p class="gcap" style="text-align:left">The plot shows only the first 90 terms, each drawn lower for larger '+nn+': '+ak(1)+' at the top, '+ak(90)+' at the bottom. The choices concern all the terms. The shaded strip is the current interval.</p></div>';
+    h+='<ol class="steps">'+st.log.map((s,i)=>'<li>Step '+(i+1)+': '+ivl(s.from[0],s.from[1])+' → '+ivl(s.to[0],s.to[1])+(s.both?' <span class="note">(both halves qualified)</span>':'')+'</li>').join("")+'</ol>';
+    if(!st.done){
+      h+='<div class="qrow"><span class="qname">Step '+st.path.length+' of '+bis.steps+': keep a half of '+ivl(c,d)+' that contains infinitely many terms</span><span class="chips">'+
+         '<button class="chip" data-half="L">Left half '+ivl(c,m)+'</button><button class="chip" data-half="R">Right half '+ivl(m,d)+'</button></span></div>';
+    } else {
+      h+='<div class="qrow" data-row="final"><span class="qname">The intervals close in on</span><span class="chips">'+bis.finals.map((f,j)=>'<button class="chip'+(st.final===j?' on':'')+'" data-final="'+j+'">'+f+'</button>').join("")+'</span></div>';
+    }
+    $("ex").innerHTML=h;
+  }
+  function chooseHalf(side){
+    const it=item(), bis=it.bis, [c,d]=current(), m=mul(add(c,d),half);
+    const [lo,hi]= side==="L"?[c,m]:[m,d], [lo2,hi2]= side==="L"?[m,d]:[c,m];
+    const inf=infinitely(bis,lo,hi), both=infinitely(bis,lo2,hi2).length>0;
+    if(inf.length){
+      st.path.push([lo,hi]); st.log.push({from:[c,d], to:[lo,hi], both});
+      if(st.path.length===bis.steps+1) st.done=true;
+      render();
+      setFB('<p class="verdict ok">'+ivl(lo,hi)+' contains infinitely many terms.</p><p class="words">'+cap(inf.map(p=>pieceWhy(p,lo,hi)).join("; "))+'.'+(both?' The other half qualified as well, so either choice continues the proof.':'')+'</p>'+
+            (st.done?'<p class="hint">Four steps done. Now say which number the intervals close in on, and press Check.</p>':''));
+    } else {
+      st.wrong++;
+      const cnt=countIn(bis,lo,hi,3000);
+      const what = cnt.k===0 ? "no term at all" : cnt.k===1 ? "just one term, "+ak(cnt.last)+" = "+fr(termQ(bis,cnt.last)) : "exactly "+cnt.k+" terms, the last being "+ak(cnt.last)+" = "+fr(termQ(bis,cnt.last));
+      setFB('<p class="verdict bad">'+ivl(lo,hi)+' contains only finitely many terms: '+what+'.</p><p class="words">Each of the three kinds of term converges to a number outside '+ivl(lo,hi)+', or to an endpoint from outside it. Choose the other half.</p>');
+    }
+  }
+
+  /* ---------- render and events ---------- */
+  function render(){
+    const it=item();
+    $("instr").textContent = it.kind==="bisect" ? BIS_INSTR : INSTR[mode];
+    if(mode==="E") renderE(it); else if(it.kind==="bisect") renderBisect(it); else renderRows(it);
+    $("counter").textContent=(idx[mode]+1)+" / "+BANK[mode].length;
+    $("prev").disabled=idx[mode]===0;
+    $("next").disabled=idx[mode]===BANK[mode].length-1;
+    renderScore();
+  }
+  function renderScore(){
+    const a=stats.attempted.size, s=stats.solved.size;
+    $("score").innerHTML = a===0 ? "No exercises attempted yet." : "Solved <b>"+s+"</b> of "+a+" attempted this session.";
+  }
+  const setFB=h=>{ $("fb").innerHTML=h; };
+  const resetFB=()=>setFB('<p class="hint">'+(item().kind==="bisect"?BIS_HINT:FBHINT[mode])+'</p>');
+
+  $("ex").addEventListener("click",e=>{
+    const fr_=e.target.closest("[data-focus]"); if(fr_ && mode==="E") setFocus(+fr_.dataset.focus);
+    const hr=e.target.closest("[data-hl]");
+    if(hr && st.hl!==+hr.dataset.hl){ st.hl=+hr.dataset.hl; document.querySelectorAll("#ex .qrow[data-hl]").forEach(r=>r.classList.toggle("focus",+r.dataset.hl===st.hl)); drawPlotRows(item()); }
+    const b=e.target.closest("button"); if(!b||b.disabled) return;
+    if(b.dataset.half){ chooseHalf(b.dataset.half); return; }
+    if(b.dataset.tf){ if(mode==="E") st[b.dataset.tf]=b.dataset.val==="1"; else st.ans[+b.dataset.tf.slice(1)]=b.dataset.val==="1"; }
+    else if(b.dataset.none!==undefined){ const i=+b.dataset.none; st.none[i]=!st.none[i]; }
+    else if(b.dataset.gen!==undefined) st.gen=+b.dataset.gen;
+    else if(b.dataset.r!==undefined){ const i=+b.dataset.r, j=+b.dataset.opt, r=item().rows[i];
+      if(r.k==="multi"){ st.ans[i].has(j)?st.ans[i].delete(j):st.ans[i].add(j); } else st.ans[i]=j; }
+    else if(b.dataset.final!==undefined) st.final=+b.dataset.final;
+    else return;
+    render();
+  });
+  $("ex").addEventListener("focusin",e=>{ const t=e.target.closest("input[data-w]"); if(t) setFocus(+t.dataset.w); });
+  $("ex").addEventListener("input",e=>{ const t=e.target.closest("input[data-w]"); if(!t) return; st.w[+t.dataset.w]=t.value; if(st.focus===+t.dataset.w) drawPlotE(); });
+  $("seg").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-mode]"); if(!b) return;
+    mode=b.dataset.mode;
+    $("seg").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    load();
+  });
+  $("prev").addEventListener("click",()=>{ if(idx[mode]>0){ idx[mode]--; load(); } });
+  $("next").addEventListener("click",()=>{ if(idx[mode]<BANK[mode].length-1){ idx[mode]++; load(); } });
+  $("clear").addEventListener("click",()=>{ fresh(); resetFB(); render(); });
+  $("check").addEventListener("click",check);
+  $("reveal").addEventListener("click",reveal);
+  function load(){ fresh(); resetFB(); render(); }
+
+  /* =====================================================================
+     CHECKING
+     ===================================================================== */
+  function listFeedback(rows){
+    let h='<ul class="notes">', right=0;
+    rows.forEach(r=>{ if(r.ok) right++; h+='<li class="'+(r.ok?'ok':'')+'"><b>'+r.head+'</b> '+cap(r.text)+'.</li>'; });
+    return {html:h+'</ul>', right};
+  }
+  const verdict=(right,n)=>'<p class="verdict '+(right===n?'ok':'bad')+'">'+right+' of '+n+' correct.</p>';
+  function markRows(rows){ document.querySelectorAll("#ex .qrow").forEach((r,i)=>{ if(!rows[i]) return; r.classList.remove("right","wrong"); r.classList.add(rows[i].ok?"right":"wrong"); }); }
+
+  function eRows(it,judged){
+    const rows=[];
+    it.eps.forEach((e,i)=>{
+      const head='ε = '+fmtQ(e)+':';
+      const noneText=()=> it.none ? it.none(e) : "";
+      const refText=()=>judgeN(it,i,String(it.ref[i])).text;
+      if(!judged){ rows.push({ok:true, head, text: it.exists[i] ? "the least valid "+iv("N")+" is "+it.ref[i]+". "+cap(refText()) : "no valid "+iv("N")+": "+noneText()}); return; }
+      if(judged.none[i]) rows.push(it.exists[i] ? {ok:false, head, text:"a valid "+iv("N")+" exists; the least is "+it.ref[i]+". "+cap(refText())} : {ok:true, head, text:"right, no "+iv("N")+" is valid: "+noneText()});
+      else { const j=judgeN(it,i,judged.w[i]);
+        rows.push(j.ok ? {ok:true, head, text:"valid. "+cap(j.text)} : {ok:false, head, text:j.text+(it.exists[i] ? "; try a larger "+iv("N") : "; in fact no "+iv("N")+" is valid: "+noneText())}); }
+    });
+    { const g=it.gen, c=judged?judged.gen:g.ans, ok=c===g.ans, a=g.opts[g.ans];
+      rows.push({ok, head:'For every ε: '+a.t+'.', text: ok ? a.why : 'not “'+g.opts[c].t+'”: '+g.opts[c].why+'. '+cap(a.why)}); }
+    { const ok=!judged||judged.concl===it.concl[0];
+      rows.push({ok, head:an+(it.concl[0]?' → ':' ↛ ')+it.L+(ok?'':' (you said the opposite)')+'.', text:it.concl[1]}); }
+    return rows;
+  }
+  function qRows(it,judged){
+    return it.rows.map((r,i)=>{
+      if(r.k==="tf"){ const ok=!judged||judged[i]===r.ans;
+        return {ok, head:r.q+': '+(r.ans?'true':'false')+(ok?'':' (you said '+(judged[i]?'true':'false')+')')+'.', text:r.why}; }
+      if(r.k==="mcq"){ const a=r.ans, why=r.why||r.opts[a].why, c=judged?judged[i]:a, ok=c===a, co=r.opts[c];
+        return {ok, head:r.q+(r.sent?' ':': ')+optT(r.opts[a])+'.', text: ok ? why : 'not “'+optT(co)+'”'+(co.why ? ': '+co.why+'. '+cap(why) : '. '+cap(why))}; }
+      const truth=new Set(r.ans), mine=judged?judged[i]:truth;
+      const extra=[...mine].filter(j=>!truth.has(j)), miss=r.ans.filter(j=>!mine.has(j)), ok=!extra.length&&!miss.length;
+      return {ok, head:r.q+': '+r.ans.map(j=>r.opts[j]).join(", ")+'.',
+        text: ok ? r.ans.map(j=>r.opts[j]+': '+r.why[j]).join("; ") : extra.map(j=>r.opts[j]+' is not one: '+r.why[j]).concat(miss.map(j=>r.opts[j]+' is one: '+r.why[j])).join("; ")};
+    });
+  }
+  function bisRows(it,judged){
+    const bis=it.bis, [c,d]=current(), truth=bisFinal(bis,c,d), j=judged?judged.final:bis.finals.indexOf(truth), ok=bis.finals[j]===truth;
+    const p=bis.pieces.find(p=>fr(p.lim)===truth);
+    return [{ok, head:'The intervals close in on '+truth+'.', text:'your last interval '+ivl(c,d)+' contains '+truth+', the limit of the terms with '+p.lab+(ok?'':', not '+bis.finals[j])}];
+  }
+  function check(){
+    const it=item(), k=key();
+    if(mode==="E"){
+      if(st.gen===undefined||st.concl===undefined||it.eps.some((_,i)=>!st.none[i]&&!String(st.w[i]).trim())){ setFB('<p class="verdict warn">Complete every row first: give an <i>N</i> or choose “None exists” for each ε, choose a rule for every ε, and decide.</p>'); return; }
+      stats.attempted.add(k);
+      const rows=eRows(it,st); markRows(rows);
+      const {html,right}=listFeedback(rows); if(right===rows.length) markSolved(k);
+      setFB(verdict(right,rows.length)+html+(right===rows.length?'<p class="moral">'+it.moral+'</p>':''));
+    } else if(it.kind==="bisect"){
+      if(!st.done||st.final===undefined){ setFB('<p class="verdict warn">Complete the four steps and choose where the intervals close in first.</p>'); return; }
+      stats.attempted.add(k);
+      const rows=bisRows(it,st); markRows(rows);
+      const {html}=listFeedback(rows), ok=rows[0].ok, clean=ok&&st.wrong===0;
+      if(clean) markSolved(k);
+      setFB('<p class="verdict '+(clean?'ok':'bad')+'">'+(ok ? (st.wrong ? 'Correct, after '+st.wrong+' rejected '+(st.wrong>1?'choices':'choice')+'. Press Clear to play again without one.' : 'Correct.') : 'Not quite.')+'</p>'+html+(ok?'<p class="moral">'+it.moral+'</p>':''));
+    } else {
+      if(it.rows.some((r,i)=>r.k!=="multi"&&st.ans[i]===undefined)){ setFB('<p class="verdict warn">Answer every question first.</p>'); return; }
+      stats.attempted.add(k);
+      const rows=qRows(it,st.ans); markRows(rows);
+      const {html,right}=listFeedback(rows); if(right===rows.length) markSolved(k);
+      setFB(verdict(right,rows.length)+html+(right===rows.length?'<p class="moral">'+it.moral+'</p>':''));
+    }
+    renderScore();
+  }
+  function reveal(){
+    const it=item(), k=key();
+    stats.attempted.add(k); stats.revealed.add(k); stats.solved.delete(k);
+    const note='<p class="verdict warn">The answer is shown. It counts as revealed, not solved.</p>';
+    if(mode==="E"){
+      st.w=it.ref.map(r=>r===null?"":String(r)); st.none=it.exists.map(x=>!x); st.gen=it.gen.ans; st.concl=it.concl[0];
+      render(); setFB(note+listFeedback(eRows(it,null)).html+'<p class="moral">'+it.moral+'</p>');
+    } else if(it.kind==="bisect"){
+      fresh();
+      for(let s=0;s<it.bis.steps;s++){ const [c,d]=current(), m=mul(add(c,d),half);
+        const L=infinitely(it.bis,c,m).length>0, R=infinitely(it.bis,m,d).length>0;
+        st.log.push({from:[c,d], to:L?[c,m]:[m,d], both:L&&R}); st.path.push(L?[c,m]:[m,d]); }
+      st.done=true; const [c,d]=current(); st.final=it.bis.finals.indexOf(bisFinal(it.bis,c,d));
+      render(); setFB(note+'<p class="words">One valid sequence of choices is shown, taking the left half whenever it qualifies.</p>'+listFeedback(bisRows(it,null)).html+'<p class="moral">'+it.moral+'</p>');
+    } else {
+      st.ans=it.rows.map(r=>r.k==="multi"?new Set(r.ans):r.ans);
+      render(); setFB(note+listFeedback(qRows(it,null)).html+'<p class="moral">'+it.moral+'</p>');
+    }
+    renderScore();
+  }
+
+  window.__t6={BANK,Q,fmtQ,checkN,judgeN,plotSVG,infinitely,countIn,termQ,bisFinal,cmp,mul,add,qRows,state:()=>st};
+  load();
+})();
+</script>
+</body>
+</html>
