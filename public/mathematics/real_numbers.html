@@ -585,7 +585,7 @@
            '<button class="chip none'+(st.none[i]?' on':'')+'" data-none="'+i+'">None exists</button></span></div>';
       });
       const order=it.gen.opts.map((_,j)=>j).sort((p,q)=>it.gen.opts[p].t.replace(/<[^>]+>/g,"").localeCompare(it.gen.opts[q].t.replace(/<[^>]+>/g,"")));
-      h+='<div class="qrow" data-row="gen"><span class="qname">(ii) for every ε &gt; 0: choose the rule that always gives a witness, or say that (ii) fails</span><span class="chips">'+order.map(j=>'<button class="chip'+(st.gen===j?' on':'')+'" data-gen="'+j+'">'+it.gen.opts[j].t+'</button>').join("")+'</span></div>';
+      h+='<div class="qrow" data-row="gen"><span class="qname">(ii) for every ε &gt; 0: choose a rule that always gives a witness, or say that (ii) fails</span><span class="chips">'+order.map(j=>'<button class="chip'+(st.gen===j?' on':'')+'" data-gen="'+j+'">'+it.gen.opts[j].t+'</button>').join("")+'</span></div>';
       h+='<div class="qrow" data-row="concl"><span class="qname">So, by (i) and (ii): <i>s</i> = sup <i>A</i></span>'+tf("concl",st.concl)+'</div></div>';
       if(it.w==="n") h+='<p class="gcap" style="text-align:left">Choose an index <i>n</i>; the element <i>a</i> it gives is shown beside it.</p>';
       else h+='<p class="gcap" style="text-align:left">Enter <i>a</i> as a decimal, such as 1.73, or a fraction, such as 173/100.</p>';
