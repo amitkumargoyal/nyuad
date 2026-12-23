@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectors and Euclidean space</title>
+<style>
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-400-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap;}
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap;}
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap;}
+
+  :root{
+    --violet:#5A1BA6; --terra:#A03A2C; --sage:#9CAF88; --cream:#FAF7F2;
+    --muted:#6b6358; --charcoal:#3a3a3a; --ink:#2a2a2a; --rule:#e5e0d8; --soft:#8a8276;
+    --serif:'STIX Two Text',Georgia,serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--cream); color:#221d16; font-family:var(--serif); line-height:1.5;}
+  .tool-head{border-bottom:2px solid #221d16; padding-bottom:14px; margin-bottom:18px;}
+  .eyebrow{font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:0.16em; text-transform:uppercase; color:#6b6358; margin-bottom:6px;}
+  .wrap{max-width:1080px; margin:0 auto; padding:28px 22px 40px;}
+  h1{color:var(--violet); font-size:26px; font-weight:600; margin:0 0 6px; letter-spacing:-0.01em;}
+  .sub{color:var(--muted); font-style:italic; font-size:14px; margin:0 0 8px; max-width:72ch;}
+
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:10px; overflow:hidden; margin:0 0 14px; background:#fff;}
+  .seg button{background:#fff; border:none; border-right:1px solid var(--rule); padding:9px 15px; font-family:var(--serif); font-size:14px; color:var(--muted); cursor:pointer; transition:background .12s,color .12s;}
+  .seg button:last-child{border-right:none;}
+  .seg button.active{background:var(--violet); color:#fff;}
+  .seg button:focus-visible{outline:2px solid var(--violet); outline-offset:-2px;}
+
+  .layout{display:grid; grid-template-columns:1.35fr 1fr; gap:26px; align-items:start;}
+  @media(max-width:860px){.layout{grid-template-columns:1fr;}}
+  .panel{background:#fff; border:1px solid var(--rule); border-radius:12px; padding:18px 18px 20px; min-width:0;}
+  .lbl{font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); margin:0 0 8px;}
+  .lbl i{text-transform:none;}
+  .instr{font-style:italic; color:var(--muted); font-size:13.5px; margin:0 0 14px;}
+  .divider{height:1px; background:var(--sage); opacity:.6; margin:14px 0;}
+
+  .constraint{font-size:14px; color:#3f4d33; background:rgba(156,175,136,.22); border-radius:8px; padding:7px 12px; margin:6px 0 12px;}
+  .constraint p{margin:0;}
+  .constraint b{font-weight:500;}
+
+  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center;}
+  .btn{background:none; border:1px solid var(--rule); color:var(--muted); padding:7px 14px; border-radius:8px; font-family:var(--mono); letter-spacing:.04em; font-size:11px; cursor:pointer;}
+  .btn:hover{border-color:var(--violet); color:var(--violet);}
+  .btn.primary{border-color:var(--violet); color:#fff; background:var(--violet); font-weight:500;}
+  .btn.primary:hover{background:#4a1690; color:#fff;}
+  .btn:disabled{opacity:.4; cursor:default;}
+  .nav{margin-left:auto; display:flex; gap:6px; align-items:center;}
+  .counter{font-family:var(--mono); font-size:11px; color:var(--soft); letter-spacing:.04em; padding:0 6px;}
+
+  .diagram{display:flex; justify-content:center;}
+  .diagram svg{width:100%; max-width:300px; height:auto; display:block;}
+  .diagram.small svg{max-width:250px;}
+  .gcap{font-size:13.5px; color:var(--muted); text-align:center; margin:6px 0 0;}
+  .gcap i{font-style:italic;}
+  .stmts{list-style:none; padding:0; margin:16px 0 0;}
+  .stmt{display:flex; align-items:center; gap:10px; padding:8px 6px; border-top:1px solid var(--rule); border-radius:4px;}
+  .stmt .let{font-family:var(--mono); font-size:11px; color:var(--soft); width:22px; flex:none;}
+  .stmt .fm{flex:1; font-size:16px; line-height:1.5; min-width:0;}
+  .stmt .fm i{font-style:italic;}
+  .stmt.right{background:rgba(156,175,136,.18);}
+  .stmt.wrong{background:rgba(160,58,44,.10);}
+  .tf{display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; flex:none;}
+  .tf button{font-family:var(--mono); font-size:11px; letter-spacing:.04em; padding:6px 11px; background:#fff; border:none; color:var(--muted); cursor:pointer;}
+  .tf button + button{border-left:1px solid var(--rule);}
+  .tf button.on{background:var(--violet); color:#fff;}
+  .tf button:focus-visible{outline:2px solid var(--violet); outline-offset:-2px;}
+
+  .build-row{display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:center; margin-top:4px;}
+  table.grid{border-collapse:separate; border-spacing:5px; margin:0;}
+  table.grid th{font-family:var(--mono); font-size:11px; font-weight:500; color:var(--soft); padding:0 4px;}
+  .cell{font-family:var(--serif); font-size:14px; min-width:58px; height:40px; background:#fff; border:1px solid var(--rule); border-radius:8px; color:var(--soft); cursor:pointer;}
+  .cell:hover{border-color:var(--violet);}
+  .cell.on{background:var(--violet); border-color:var(--violet); color:#fff;}
+  .cell.imp{border:1.5px dashed var(--violet); color:var(--violet); background:rgba(90,27,166,0.05);}
+  .cell.dis{display:inline-flex; align-items:center; justify-content:center; background:transparent; border-color:transparent; cursor:default; color:var(--rule);}
+  .cell:focus-visible{outline:2px solid var(--violet); outline-offset:2px;}
+  .cyc{max-width:250px; font-size:14px; color:var(--terra); padding:10px 12px; border-left:3px solid var(--terra); background:rgba(160,58,44,.07); border-radius:0 6px 6px 0;}
+
+  table.mat{border-collapse:separate; border-spacing:3px; margin:4px auto 0; font-family:var(--mono); font-size:14px;}
+  table.mat th{font-family:var(--serif); font-size:16px; font-weight:400; color:var(--ink); padding:2px 8px;}
+  table.mat th i{font-style:italic;}
+  table.mat td{width:38px; height:34px; text-align:center; border:1px solid var(--rule); border-radius:6px; color:var(--soft); background:#fff;}
+  table.mat td.one{color:var(--violet); background:rgba(90,27,166,0.10); border-color:rgba(90,27,166,0.35); font-weight:500;}
+  .rows{margin-top:14px; display:flex; flex-direction:column; gap:10px;}
+  .qrow{display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:8px; border-top:1px solid var(--rule);}
+  .qname{font-size:15px; min-width:150px;}
+  .qname i{font-style:italic;}
+  .chips{display:inline-flex; flex-wrap:wrap; gap:6px;}
+  .chip{font-family:var(--serif); font-size:15px; min-width:38px; height:34px; padding:0 10px; background:#fff; border:1px solid var(--rule); border-radius:8px; color:#221d16; cursor:pointer;}
+  .chip i{font-style:italic;}
+  .chip:hover{border-color:var(--violet);}
+  .chip.on{background:var(--violet); border-color:var(--violet); color:#fff;}
+  .chip.none{font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--muted);}
+  .chip.none.on{color:#fff;}
+  .chip:focus-visible{outline:2px solid var(--violet); outline-offset:2px;}
+  .empty-note{font-size:12.5px; color:var(--soft); font-style:italic;}
+
+  .verdict{font-size:15px; margin:0 0 10px;}
+  .verdict.ok{color:#2f3f24;}
+  .verdict.bad{color:var(--terra);}
+  .verdict.warn{color:var(--muted); font-style:italic;}
+  .hint{font-size:13.5px; color:var(--muted); font-style:italic; margin:0;}
+  .moral{font-size:14px; margin:12px 0 0; padding:8px 12px; background:rgba(156,175,136,.18); border-left:3px solid var(--sage); border-radius:0 6px 6px 0;}
+  .moral i{font-style:italic;}
+  .words{font-size:14px; color:var(--ink); margin:6px 0 0;}
+  .words i{font-style:italic;}
+  .notes{list-style:none; padding:0; margin:8px 0 0; font-size:14px;}
+  .notes li{padding:7px 0; border-top:1px solid var(--rule);}
+  .notes li b{font-weight:500; color:var(--terra); margin-right:4px;}
+  .notes li.ok b{color:#4a5a39;}
+  .notes i{font-style:italic;}
+  .score{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--soft);}
+  .score b{color:var(--violet); font-weight:500;}
+
+  .backlink-block{margin-top:44px; padding-top:16px; border-top:1px solid #e5e0d8;}
+  .backlink-block a{font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:#5A1BA6; text-decoration:none;}
+  .backlink-block a:hover{text-decoration:underline;}
+  .footer{margin-top:32px; padding-top:18px; border-top:2px solid #221d16; display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:#6b6358;}
+  .footer a{color:#5A1BA6; text-decoration:none;}
+  .footer a:hover{text-decoration:underline;}
+  .footer-axiom{font-family:var(--serif); font-style:italic; font-size:13px; color:#8a8276; letter-spacing:0;}
+  .ineq{font-size:19px; margin:2px 0 4px;} .ineq i{font-style:italic;}
+  .setnote{font-size:17px; color:var(--violet); margin:0 0 6px;}
+  .nline{width:100%; max-width:420px; height:auto; display:block;}
+  .pieces{display:flex; flex-direction:column; gap:8px; margin-top:8px; align-items:flex-start;}
+  .piece{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:4px 6px; border-radius:8px;}
+  .piece.bad{background:rgba(160,58,44,.10);}
+  .brk{font-family:var(--serif); font-size:22px; line-height:1; width:34px; height:36px; background:#fff; border:1px solid var(--rule); border-radius:8px; color:var(--violet); cursor:pointer;}
+  .brk:hover:not(:disabled){border-color:var(--violet);}
+  .brk:disabled{color:var(--soft); cursor:default; background:transparent;}
+  .piece select{font-family:var(--serif); font-size:16px; height:36px; padding:0 8px; border:1px solid var(--rule); border-radius:8px; background:#fff; color:#221d16;}
+  .comma{font-size:18px;}
+  .rm{font-family:var(--mono); font-size:15px; width:30px; height:30px; border:none; background:none; color:var(--soft); cursor:pointer; border-radius:6px;}
+  .rm:hover{color:var(--terra); background:rgba(160,58,44,.08);}
+  .qrow.right, .qstmt.right{background:rgba(156,175,136,.18);}
+  .qrow.wrong, .qstmt.wrong{background:rgba(160,58,44,.10);}
+  .qrow{border-radius:4px; padding:8px 6px 6px;}
+  .wit{display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .wit label{font-size:16px;} .wit i{font-style:italic;}
+  .wit input{font-family:var(--mono); font-size:14px; width:110px; height:34px; padding:0 8px; border:1px solid var(--rule); border-radius:8px; background:#fff; color:#221d16;}
+  .wit input:focus{outline:2px solid var(--violet); outline-offset:1px;}
+  .wit input:disabled{background:transparent; color:var(--soft);}
+  .qstmt{padding:10px 6px; border-top:1px solid var(--rule); border-radius:4px;}
+  .stext{font-size:15.5px; margin-bottom:8px;} .stext i{font-style:italic;}
+  .qcols{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .qlab{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--soft);}
+  .qname{min-width:0;}
+  .aval{font-size:15px; color:var(--violet);} .aval i{font-style:italic;}
+  .chip i{font-style:italic;}
+  .plotwrap svg.seqplot{width:100%; max-width:none; height:auto; display:block;}
+  .plotwrap{flex-direction:column; align-items:stretch; margin:4px 0 2px;}
+  .qrow.focus{box-shadow:inset 3px 0 0 var(--violet);}
+  .qrow[data-focus]{cursor:pointer;}
+  .prereq{font-size:13.5px; color:#3f4d33; background:rgba(156,175,136,.22); border-radius:8px; padding:7px 12px; margin:0 0 12px;}
+  .prereq b{font-weight:500;}
+  .planned{border:1.5px dashed var(--rule); border-radius:10px; padding:14px 16px; font-size:15px;}
+  .planned p{margin:0 0 8px;}
+  .sw{display:inline-block; width:9px; height:9px; border-radius:50%; vertical-align:middle; margin:0 2px 0 4px;}
+  .sw.in{background:#5A1BA6;} .sw.out{background:#A03A2C;}
+  .btn:disabled{opacity:.4; cursor:default;}
+  .ineq.bis{font-size:16px; line-height:1.6;}
+  ol.steps{list-style:none; padding:0; margin:10px 0 0; font-size:14.5px;}
+  ol.steps li{padding:4px 0; border-top:1px solid var(--rule);}
+  ol.steps .note{color:var(--soft); font-style:italic;}
+  .qrow[data-hl]{cursor:pointer;}
+  .vin{font-family:var(--mono); font-size:14px; height:34px; padding:0 8px; border:1px solid var(--rule); border-radius:8px; background:#fff; color:#221d16; width:150px;}
+  .vin.d1{width:100px;} .vin.d3{width:190px;} .vin.d4{width:220px;} .vin.surd{width:130px;}
+  .vin:focus{outline:2px solid var(--violet); outline-offset:1px;}
+  .vin:disabled{background:transparent; color:var(--soft);}
+  .wits{display:flex; flex-wrap:wrap; gap:8px; align-items:center; width:100%; padding-left:2px;}
+  .wits .wl{font-size:13.5px; color:var(--muted); font-style:italic;}
+  .wits label{font-size:15px;} .wits label i{font-style:italic;}
+  .fig svg.plane{width:100%; max-width:430px; height:auto; display:block; margin:0 auto;}
+  .fig{margin:4px 0 2px;}
+  .qname sub, .chip sub, .notes sub, .ineq sub, .instr sub{font-size:0.72em;}
+</style></head>
+<body>
+<div class="wrap">
+  <header class="tool-head">
+    <div class="eyebrow">Mathematics · Tool 07</div>
+    <h1>Vectors and Euclidean space</h1>
+    <p class="sub">Vector operations in ℝ<sup>d</sup>, length and distance, the axioms of a distance, sequences of vectors, and open balls. Answers are checked by exact arithmetic or by evaluation, and some requested objects do not exist.</p>
+  </header>
+
+  <div class="seg" id="seg" role="tablist">
+    <button data-mode="V" class="active" role="tab">Operations</button>
+    <button data-mode="L" role="tab">Length and distance</button>
+    <button data-mode="M" role="tab">Metric axioms</button>
+    <button data-mode="S" role="tab">Sequences</button>
+    <button data-mode="B" role="tab">Open balls</button>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <p class="instr" id="instr"></p>
+      <div id="ex"></div>
+      <div class="actions">
+        <button class="btn primary" id="check">Check</button>
+        <button class="btn" id="reveal">Show answer</button>
+        <button class="btn" id="clear">Clear</button>
+        <div class="nav">
+          <button class="btn" id="prev" aria-label="Previous exercise">&larr;</button>
+          <span class="counter" id="counter"></span>
+          <button class="btn" id="next" aria-label="Next exercise">&rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="lbl">Feedback</div>
+      <div id="fb"></div>
+      <div class="divider"></div>
+      <div class="score" id="score"></div>
+    </div>
+  </div>
+
+  <div class="backlink-block">
+    <a href="./">&larr; Back to Mathematics</a>
+  </div>
+  <div class="footer">
+    <div>Built with Claude &middot; Amit Goyal and Herv&eacute; Cr&egrave;s &middot; <a href="mailto:amit.goyal@nyu.edu">amit.goyal@nyu.edu</a></div>
+    <div class="footer-axiom">More is preferred to less.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =====================================================================
+     EXACT RATIONAL ARITHMETIC (shared with Tools 05 and 06)
+     A rational is [n, d] with BigInt n, d and d > 0, in lowest terms.
+     ===================================================================== */
+  const B=BigInt;
+  function gcd(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b,a%b]; } return a; }
+  function Q(n,d){ n=B(n); d=B(d===undefined?1:d); if(d<0n){ n=-n; d=-d; } const g=gcd(n,d)||1n; return [n/g,d/g]; }
+  const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1], x[1]*y[1]);
+  const sub=(x,y)=>Q(x[0]*y[1]-y[0]*x[1], x[1]*y[1]);
+  const mul=(x,y)=>Q(x[0]*y[0], x[1]*y[1]);
+  const div=(x,y)=>Q(x[0]*y[1], x[1]*y[0]);
+  const neg=x=>[-x[0],x[1]];
+  const absQ=x=>x[0]<0n?neg(x):x;
+  const cmp=(x,y)=>{ const l=x[0]*y[1], r=y[0]*x[1]; return l<r?-1:(l>r?1:0); };
+  const eq=(x,y)=>cmp(x,y)===0;
+  const sgn=x=>x[0]<0n?-1:(x[0]>0n?1:0);
+  const maxQ=(x,y)=>cmp(x,y)>=0?x:y;
+  const approx=x=>Number(x[0])/Number(x[1]);
+  const fmtN=x=>(x<0?"−":"")+String(Math.abs(x));
+  function parseQ(s){
+    s=String(s).trim().replace(/[−–]/g,"-").replace(/\s+/g,""); let m;
+    if((m=s.match(/^([-+]?)(\d+)\/(\d+)$/))){ if(/^0+$/.test(m[3])) return null; return Q((m[1]==="-"?-1n:1n)*B(m[2]),B(m[3])); }
+    if((m=s.match(/^([-+]?)(\d*)(?:\.(\d+))?$/))){ if(!m[2]&&!m[3]) return null; const fr=m[3]||""; return Q((m[1]==="-"?-1n:1n)*B((m[2]||"0")+fr), 10n**B(fr.length)); }
+    return null;
+  }
+  // Fractions, never decimals: −5/2, 3, 0.
+  const fmtF=x=>(x[0]<0n?"−":"")+(x[0]<0n?-x[0]:x[0])+(x[1]===1n?"":"/"+x[1]);
+  const dec4=v=>(v<0?"−":"")+Math.abs(v).toFixed(4).replace(/0+$/,"").replace(/\.$/,"");
+
+  /* ---------- vectors: arrays of rationals ---------- */
+  const V=(...a)=>a.map(t=>Array.isArray(t)?t:Q(t));
+  const vadd=(x,y)=>x.map((t,i)=>add(t,y[i]));
+  const vsub=(x,y)=>x.map((t,i)=>sub(t,y[i]));
+  const vscale=(t,x)=>x.map(u=>mul(t,u));
+  const veq=(x,y)=>x.length===y.length&&x.every((t,i)=>eq(t,y[i]));
+  const nsq=x=>x.reduce((s,t)=>add(s,mul(t,t)),Q(0));            // ‖x‖², exact
+  const vfmt=x=>"("+x.map(fmtF).join(", ")+")";
+  function parseVec(s,d){
+    s=String(s).trim().replace(/[−–]/g,"-").replace(/\s+/g,"");
+    if(!s) return null;
+    if(s[0]==="("&&s[s.length-1]===")") s=s.slice(1,-1);
+    const parts=s.split(/[,;]/); if(parts.length!==d) return null;
+    const v=parts.map(parseQ); return v.every(t=>t!==null)?v:null;
+  }
+
+  /* ---------- exact surds: the real number s·√q, with s ∈ {−1, 0, 1} and rational q ≥ 0 ---------- */
+  const fromQ=x=>({s:sgn(x), q:mul(x,x)});
+  const sroot=q=>({s:q[0]>0n?1:0, q});                               // √q for rational q ≥ 0
+  const seq=(a,b)=>a.s===b.s&&(a.s===0||eq(a.q,b.q));
+  const sapprox=a=>a.s*Math.sqrt(approx(a.q));
+  function fmtSurd(a){
+    if(a.s===0) return "0";
+    let m=a.q[0]*a.q[1], den=a.q[1], k=1n;                           // √(n/d) = √(n·d)/d
+    for(let f=2n;f*f<=m;f++) while(m%(f*f)===0n){ m/=f*f; k*=f; }
+    const g=gcd(k,den); k/=g; den/=g;
+    const body = m===1n ? String(k) : (k===1n?"":String(k))+"√"+m;
+    return (a.s<0?"−":"")+body+(den===1n?"":"/"+den);
+  }
+  // Products and quotients of numbers and square roots: 13, −3/2, 2√17, √3/300, 0.01/√3, sqrt(10), √(5/2).
+  function parseSurd(str){
+    let s=String(str).trim().replace(/[−–]/g,"-").replace(/sqrt/gi,"√").replace(/[×·]/g,"*").replace(/\s+/g,"");
+    if(!s) return null;
+    let i=0, sign=1;
+    if(s[0]==="-"||s[0]==="+"){ if(s[0]==="-") sign=-1; i=1; }
+    const num=()=>{ const m=s.slice(i).match(/^(\d+(?:\.\d+)?|\.\d+)/); if(!m) return null; i+=m[0].length; return parseQ(m[0]); };
+    const paren=()=>{ if(s[i]!=="(") return null; i++; const a=num(); if(!a) return null; let r=a;
+      if(s[i]==="/"){ i++; const b=num(); if(!b||b[0]===0n) return null; r=div(a,b); }
+      if(s[i]!==")") return null; i++; return r; };
+    const factor=()=>{
+      if(s[i]==="√"){ i++; const r = s[i]==="(" ? paren() : num(); if(!r||r[0]<0n) return null; return sroot(r); }
+      if(s[i]==="("){ const r=paren(); return r?fromQ(r):null; }
+      const r=num(); return r?fromQ(r):null;
+    };
+    let acc=factor(); if(!acc) return null;
+    while(i<s.length){
+      let op="*";
+      if(s[i]==="*"||s[i]==="/"){ op=s[i]; i++; }
+      else if(s[i]!=="√"&&s[i]!=="(") return null;
+      const f=factor(); if(!f) return null;
+      if(op==="*") acc={s:acc.s*f.s, q:mul(acc.q,f.q)};
+      else { if(f.s===0) return null; acc={s:acc.s*f.s, q:div(acc.q,f.q)}; }
+    }
+    return {s:acc.s*sign, q:acc.q};
+  }
+
+  /* ---------- notation ---------- */
+  const iv=x=>'<i>'+x+'</i>';
+  const sb=(x,k)=>iv(x)+"<sub>"+k+"</sub>";
+  const nrm=x=>"‖"+x+"‖";
+  const X=iv("x"), Y=iv("y"), Z=iv("z"), A_=iv("a"), nn=iv("n"), kk=iv("k"), jj=iv("j");
+  const xn=sb("x",iv("n"));
+  const ball=(r,c)=>iv("B")+"<sub>"+r+"</sub>("+c+")";
+  const R2="ℝ<sup>2</sup>", R3="ℝ<sup>3</sup>", R4="ℝ<sup>4</sup>";
+
+  /* =====================================================================
+     PLANE FIGURES
+     spec: {win:[x0,x1,y0,y1], step, lstep, free, shapes:[...]}
+     shapes: arrow {from,to,col,lab,dash}, pt {p,col,lab,off,hollow}, circ {c,r,col,dash,fill},
+             poly {pts,col,dash,fill}, seg {p,q,col,dash}, region {pts,fill}, terms {f,nMax,lim}
+     ===================================================================== */
+  const fx=v=>(Math.round(v*10)/10).toString();
+  // HTML label → SVG text content: <i> becomes an italic tspan, <sub>/<sup> shifted tspans.
+  const svgLab=s=>String(s).replace(/<i>/g,'<tspan font-style="italic">').replace(/<\/i>/g,'</tspan>')
+    .replace(/<sub>/g,'<tspan baseline-shift="sub" font-size="9">').replace(/<\/sub>/g,'</tspan>')
+    .replace(/<sup>/g,'<tspan baseline-shift="super" font-size="9">').replace(/<\/sup>/g,'</tspan>');
+  const COL={v:"#5A1BA6", t:"#A03A2C", s:"#9CAF88", st:"#2F6F8F", k:"#221d16", g:"#8a8276"};
+  function planeSVG(spec,extra){
+    const [x0,x1,y0,y1]=spec.win, pl=30, pr=14, pt=12, pb=26, Wmax=430, Hmax=400;
+    let sx=(Wmax-pl-pr)/(x1-x0), sy=sx;
+    if(spec.free){ sy=(300-pt-pb)/(y1-y0); }
+    else if(sy*(y1-y0)>Hmax-pt-pb){ sy=sx=(Hmax-pt-pb)/(y1-y0); }
+    const W=pl+pr+sx*(x1-x0), H=pt+pb+sy*(y1-y0);
+    const PX=x=>pl+(x-x0)*sx, PY=y=>pt+(y1-y)*sy;
+    const mono='font-family="IBM Plex Mono,monospace" font-size="10" fill="#8a8276"';
+    let g='<defs>'+Object.entries(COL).map(([k,c])=>'<marker id="ah'+k+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="'+c+'"/></marker>').join("")+'</defs>';
+    g+='<rect x="'+pl+'" y="'+pt+'" width="'+fx(W-pl-pr)+'" height="'+fx(H-pt-pb)+'" fill="#fffdf9" stroke="#e5e0d8"/>';
+    const stx=spec.step||1, sty=spec.stepy||stx, lsx=spec.lstep||stx*2, lsy=spec.lstepy||sty*2;
+    const ticks=(a,b,s)=>{ const out=[]; for(let v=Math.ceil(a/s-1e-9)*s; v<=b+1e-9; v+=s) out.push(Math.round(v*1e6)/1e6); return out; };
+    ticks(x0,x1,stx).forEach(v=>{ g+='<line x1="'+fx(PX(v))+'" x2="'+fx(PX(v))+'" y1="'+pt+'" y2="'+fx(H-pb)+'" stroke="#efe9df"/>'; });
+    ticks(y0,y1,sty).forEach(v=>{ g+='<line x1="'+pl+'" x2="'+fx(W-pr)+'" y1="'+fx(PY(v))+'" y2="'+fx(PY(v))+'" stroke="#efe9df"/>'; });
+    const lab=v=>(v<0?"−":"")+Math.abs(v);
+    ticks(x0,x1,lsx).forEach(v=>{ g+='<text x="'+fx(PX(v))+'" y="'+fx(H-pb+14)+'" text-anchor="middle" '+mono+'>'+lab(v)+'</text>'; });
+    ticks(y0,y1,lsy).forEach(v=>{ g+='<text x="'+(pl-5)+'" y="'+fx(PY(v)+3.5)+'" text-anchor="end" '+mono+'>'+lab(v)+'</text>'; });
+    if(x0<=0&&0<=x1) g+='<line x1="'+fx(PX(0))+'" x2="'+fx(PX(0))+'" y1="'+pt+'" y2="'+fx(H-pb)+'" stroke="#221d16" stroke-width="1"/>';
+    if(y0<=0&&0<=y1) g+='<line x1="'+pl+'" x2="'+fx(W-pr)+'" y1="'+fx(PY(0))+'" y2="'+fx(PY(0))+'" stroke="#221d16" stroke-width="1"/>';
+    const serif='font-family="STIX Two Text,Georgia,serif" font-size="13"';
+    const label=(x,y,s,col,off)=>{ const o=off||[6,-6]; return '<text x="'+fx(PX(x)+o[0])+'" y="'+fx(PY(y)+o[1])+'" '+serif+' fill="'+(col||"#221d16")+'" text-anchor="'+(o[2]||"start")+'" paint-order="stroke" stroke="#fffdf9" stroke-width="3">'+svgLab(s)+'</text>'; };
+    const dash=d=>d?' stroke-dasharray="'+(d===true?"5 4":d)+'"':'';
+    let late='';
+    const shapes=(spec.shapes||[]).concat(extra||[]);
+    shapes.forEach(sh=>{
+      const c=COL[sh.col||"v"]||sh.col;
+      if(sh.t==="region"){ g+='<polygon points="'+sh.pts.map(p=>fx(PX(p[0]))+","+fx(PY(p[1]))).join(" ")+'" fill="'+(sh.fill||"rgba(90,27,166,0.10)")+'" stroke="none"/>'; }
+      else if(sh.t==="circ"){ g+='<ellipse cx="'+fx(PX(sh.c[0]))+'" cy="'+fx(PY(sh.c[1]))+'" rx="'+fx(sh.r*sx)+'" ry="'+fx(sh.r*sy)+'" fill="'+(sh.fill||"none")+'" stroke="'+c+'" stroke-width="1.5"'+dash(sh.dash)+'/>';
+        if(sh.lab) late+=label(sh.lp[0],sh.lp[1],sh.lab,c,sh.off); }
+      else if(sh.t==="poly"){ g+='<polygon points="'+sh.pts.map(p=>fx(PX(p[0]))+","+fx(PY(p[1]))).join(" ")+'" fill="'+(sh.fill||"none")+'" stroke="'+c+'" stroke-width="1.5"'+dash(sh.dash)+'/>';
+        if(sh.lab) late+=label(sh.lp[0],sh.lp[1],sh.lab,c,sh.off); }
+      else if(sh.t==="seg"){ g+='<line x1="'+fx(PX(sh.p[0]))+'" y1="'+fx(PY(sh.p[1]))+'" x2="'+fx(PX(sh.q[0]))+'" y2="'+fx(PY(sh.q[1]))+'" stroke="'+c+'" stroke-width="'+(sh.w||1.4)+'"'+dash(sh.dash)+'/>'; }
+      else if(sh.t==="arrow"){ const f=sh.from||[0,0];
+        g+='<line x1="'+fx(PX(f[0]))+'" y1="'+fx(PY(f[1]))+'" x2="'+fx(PX(sh.to[0]))+'" y2="'+fx(PY(sh.to[1]))+'" stroke="'+c+'" stroke-width="1.8"'+dash(sh.dash)+' marker-end="url(#ah'+(sh.col||"v")+')"/>';
+        if(sh.lab) late+=label(sh.to[0],sh.to[1],sh.lab,c,sh.off); }
+      else if(sh.t==="pt"){ late+='<circle cx="'+fx(PX(sh.p[0]))+'" cy="'+fx(PY(sh.p[1]))+'" r="'+(sh.r||3.4)+'" fill="'+(sh.hollow?"#fffdf9":c)+'" stroke="'+c+'" stroke-width="1.5"/>';
+        if(sh.lab) late+=label(sh.p[0],sh.p[1],sh.lab,c,sh.off); }
+      else if(sh.t==="terms"){
+        for(let n=sh.nMax;n>=1;n--){ const p=sh.f(n); if(!(p[0]>=x0&&p[0]<=x1&&p[1]>=y0&&p[1]<=y1)) continue;
+          const u=(n-1)/Math.max(1,sh.nMax-1), col='rgb('+Math.round(176-86*u)+','+Math.round(168-141*u)+','+Math.round(158+8*u)+')';
+          g+='<circle cx="'+fx(PX(p[0]))+'" cy="'+fx(PY(p[1]))+'" r="'+(sh.r||2.6)+'" fill="'+col+'"/>'; }
+        (sh.labs||[]).forEach(n=>{ const p=sh.f(n); late+=label(p[0],p[1],sb("x",n),"#6b6358",[6,-5]); });
+        if(sh.lim) late+='<circle cx="'+fx(PX(sh.lim[0]))+'" cy="'+fx(PY(sh.lim[1]))+'" r="4.5" fill="none" stroke="#A03A2C" stroke-width="1.6"/>';
+      }
+    });
+    g+=late;
+    if(spec.ax!==false){
+      g+='<text x="'+fx(W-pr-2)+'" y="'+fx(H-pb-5)+'" text-anchor="end" '+serif+' font-style="italic" fill="#6b6358">x<tspan baseline-shift="sub" font-size="9">1</tspan></text>';
+      g+='<text x="'+(pl+5)+'" y="'+(pt+13)+'" '+serif+' font-style="italic" fill="#6b6358">x<tspan baseline-shift="sub" font-size="9">2</tspan></text>'; }
+    return '<svg xmlns="http://www.w3.org/2000/svg" class="plane" viewBox="0 0 '+fx(W)+' '+fx(H)+'" role="img" aria-label="'+(spec.aria||"Figure in the plane")+'">'+g+'</svg>';
+  }
+
+  /* =====================================================================
+     ROW CONSTRUCTORS
+     tf   {q, ans, why}
+     mcq  {q, opts:[{t,why}], ans, keep, sent}
+     multi{q, opts:[string], ans:[idx], why:[per option]}
+     vec  {q, d, ans: vector | null (none exists) | undefined with pred, why, none, ev, common, pred, ex, draw}
+     num  {q, ans: surd | null, why, none, ev, pred, ex}
+     nval {q, valid(N), least, dist(N), e}
+     ax   {q, ans, why, kind: nonneg|ident|sym|tri, ref: witness points}
+     ===================================================================== */
+  const tfRow=(q,ans,why)=>({k:"tf",q,ans,why});
+  const mcq=(q,opts,ans,o)=>Object.assign({k:"mcq",q,opts,ans,keep:true},o||{});
+  const multi=(q,opts,ans,why)=>({k:"multi",q,opts,ans,why,keep:true});
+  const vecRow=o=>Object.assign({k:"vec"},o);
+  const numRow=o=>Object.assign({k:"num"},o);
+  const S=x=>fromQ(Array.isArray(x)?x:Q(x));                    // a rational as a surd
+  const vs=(...a)=>vfmt(V(...a));
+
+  /* =====================================================================
+     MODE V: OPERATIONS
+     ===================================================================== */
+  const BANK_V = (()=>{
+    const x1=V(3,1), y1=V(-1,2);
+    const x2=V(1,4), y2=V(5,-2);
+    const x3=V(2,-3);
+    const A=V(1,1), Bp=V(4,2), C=V(5,5);
+    const e3x=V(1,0,2), e3y=V(0,1,-1);
+    return [
+    { seq:X+" = "+vfmt(x1)+", &ensp;"+Y+" = "+vfmt(y1)+" &ensp;in "+R2,
+      fig:{win:[-5,10,-5,4], step:1, lstep:2, shapes:[
+        {t:"arrow",to:[3,1],col:"v",lab:X}, {t:"arrow",to:[-1,2],col:"st",lab:Y,off:[-14,-6]}]},
+      rows:[
+        vecRow({q:X+" + "+Y, d:2, ans:vadd(x1,y1), draw:X+" + "+Y, why:"add corresponding coordinates: (3 + (−1), 1 + 2) = (2, 3)"}),
+        vecRow({q:"2"+X+" − 3"+Y, d:2, ans:vsub(vscale(Q(2),x1),vscale(Q(3),y1)), draw:"2"+X+" − 3"+Y,
+          why:"2"+X+" = (6, 2) and 3"+Y+" = (−3, 6), so 2"+X+" − 3"+Y+" = (6 − (−3), 2 − 6) = (9, −4)",
+          common:[{v:V(3,-4), msg:"(3, −4) is 2"+X+" − 3"+Y+" with 3"+Y+" taken as (3, 6): the sign of the first coordinate of "+Y+" was dropped"}]}),
+        vecRow({q:"The displacement from the point "+X+" to the point "+Y, d:2, ans:vsub(y1,x1), draw:Y+" − "+X, drawFrom:[3,1],
+          why:"the displacement from "+X+" to "+Y+" is "+Y+" − "+X+" = (−1 − 3, 2 − 1) = (−4, 1), the vector that, added to "+X+", gives "+Y,
+          common:[{v:V(4,-1), msg:"(4, −1) is "+X+" − "+Y+", the displacement from "+Y+" to "+X}]}),
+        tfRow(X+" − "+Y+" = "+Y+" − "+X, false, X+" − "+Y+" = (4, −1) and "+Y+" − "+X+" = (−4, 1). Each is the negative of the other, and they are equal only when "+X+" = "+Y)],
+      moral:"Addition and multiplication by a number act coordinate by coordinate. The difference "+Y+" − "+X+" is the displacement from "+X+" to "+Y+": the vector that, added to "+X+", gives "+Y+"." },
+
+    { seq:X+" = "+vfmt(x2)+", &ensp;"+Y+" = "+vfmt(y2)+" &ensp;in "+R2,
+      fig:{win:[-3,7,-4,6], step:1, lstep:2, shapes:[
+        {t:"arrow",to:[1,4],col:"v",lab:X}, {t:"arrow",to:[5,-2],col:"st",lab:Y}]},
+      rows:[
+        vecRow({q:"The vector "+iv("v")+" with "+X+" + 2"+iv("v")+" = "+Y, d:2, none:true, ans:V(2,-3), draw:iv("v"),
+          why:"2"+iv("v")+" = "+Y+" − "+X+" = (4, −6), so "+iv("v")+" = (2, −3). Check: (1, 4) + 2(2, −3) = (5, −2)",
+          ev:v=>"with "+iv("v")+" = "+vfmt(v)+", "+X+" + 2"+iv("v")+" = "+vfmt(vadd(x2,vscale(Q(2),v)))}),
+        vecRow({q:"The vector "+iv("w")+" with 3"+iv("w")+" − "+X+" = "+iv("w")+" + "+Y, d:2, none:true, ans:V(3,1), draw:iv("w"),
+          why:"subtract "+iv("w")+" and add "+X+" on both sides: 2"+iv("w")+" = "+X+" + "+Y+" = (6, 2), so "+iv("w")+" = (3, 1)",
+          ev:v=>"with "+iv("w")+" = "+vfmt(v)+", 3"+iv("w")+" − "+X+" = "+vfmt(vsub(vscale(Q(3),v),x2))+" but "+iv("w")+" + "+Y+" = "+vfmt(vadd(v,y2))}),
+        vecRow({q:"The vector "+iv("u")+" with "+iv("u")+" + "+X+" = "+iv("u")+" + "+Y, d:2, none:true, ans:null,
+          why:"subtracting "+iv("u")+" from both sides gives "+X+" = "+Y+", which is false; so no "+iv("u")+" works",
+          ev:v=>"with "+iv("u")+" = "+vfmt(v)+", "+iv("u")+" + "+X+" = "+vfmt(vadd(v,x2))+" but "+iv("u")+" + "+Y+" = "+vfmt(vadd(v,y2))}),
+        tfRow("For all "+X+", "+Y+" ∈ "+R2+", the equation "+X+" + 2"+iv("v")+" = "+Y+" has exactly one solution "+iv("v"), true,
+          iv("v")+" = ½("+Y+" − "+X+") is a solution, and every solution satisfies 2"+iv("v")+" = "+Y+" − "+X+", so it is that one")],
+      moral:"Vector equations are solved as equations between numbers are, because the operations obey the same rules of algebra. An equation in "+R2+" is two equations between numbers, one for each coordinate." },
+
+    { seq:X+" = "+vfmt(x3)+" &ensp;in "+R2,
+      fig:{win:[-7,6,-5,10], step:1, lstep:2, shapes:[
+        {t:"seg",p:[-10/3,5],q:[10/3,-5],col:"s",dash:true},
+        {t:"arrow",to:[2,-3],col:"v",lab:X,off:[6,12]},
+        {t:"pt",p:[-6,9],col:"t",lab:"(−6, 9)"}, {t:"pt",p:[4,6],col:"t",lab:"(4, 6)",off:[-6,-8,"end"]}]},
+      note:"The dashed line consists of the multiples "+iv("t")+X+".",
+      rows:[
+        numRow({q:"The number "+iv("t")+" with "+iv("t")+X+" = (−6, 9)", none:true, ans:S(-3),
+          why:"2"+iv("t")+" = −6 and −3"+iv("t")+" = 9 both give "+iv("t")+" = −3",
+          evq:t=>"with "+iv("t")+" = "+fmtF(t)+", "+iv("t")+X+" = "+vfmt(vscale(t,x3))}),
+        numRow({q:"The number "+iv("t")+" with "+iv("t")+X+" = (4, 6)", none:true, ans:null,
+          why:"2"+iv("t")+" = 4 needs "+iv("t")+" = 2, but then −3"+iv("t")+" = −6 ≠ 6. The point (4, 6) does not lie on the line of multiples of "+X,
+          evq:t=>"with "+iv("t")+" = "+fmtF(t)+", "+iv("t")+X+" = "+vfmt(vscale(t,x3))}),
+        numRow({q:"The number "+iv("t")+" with "+iv("t")+X+" = (0, 0)", none:true, ans:S(0),
+          why:"2"+iv("t")+" = 0 and −3"+iv("t")+" = 0 give "+iv("t")+" = 0",
+          evq:t=>"with "+iv("t")+" = "+fmtF(t)+", "+iv("t")+X+" = "+vfmt(vscale(t,x3))}),
+        numRow({q:"The number "+iv("t")+" with (3, 1) + "+iv("t")+"(1, 2) = (1, −3)", none:true, ans:S(-2),
+          why:"3 + "+iv("t")+" = 1 and 1 + 2"+iv("t")+" = −3 both give "+iv("t")+" = −2",
+          evq:t=>"with "+iv("t")+" = "+fmtF(t)+", (3, 1) + "+iv("t")+"(1, 2) = "+vfmt(vadd(V(3,1),vscale(t,V(1,2))))})],
+      moral:"The multiples "+iv("t")+X+" of a nonzero vector "+X+" form the line through the origin and "+X+". A vector lies on that line only if one and the same "+iv("t")+" matches every coordinate." },
+
+    { seq:iv("A")+" = (1, 1), &ensp;"+iv("B")+" = (4, 2), &ensp;"+iv("C")+" = (5, 5) &ensp;in "+R2,
+      fig:{win:[-1,9,-3,7], step:1, lstep:2, shapes:[
+        {t:"seg",p:[1,1],q:[4,2],col:"g",dash:"3 3"}, {t:"seg",p:[4,2],q:[5,5],col:"g",dash:"3 3"},
+        {t:"pt",p:[1,1],col:"v",lab:iv("A"),off:[-6,-6,"end"]}, {t:"pt",p:[4,2],col:"v",lab:iv("B"),off:[6,10]}, {t:"pt",p:[5,5],col:"v",lab:iv("C")}]},
+      rows:[
+        vecRow({q:"The point "+iv("D")+" such that "+iv("ABCD")+" is a parallelogram, with the vertices in this order", d:2, ans:V(2,4), draw:iv("D"), drawPt:true, drawSegs:[[5,5],[1,1]],
+          why:"in "+iv("ABCD")+", the side from "+iv("A")+" to "+iv("D")+" equals the side from "+iv("B")+" to "+iv("C")+": "+iv("D")+" − "+iv("A")+" = "+iv("C")+" − "+iv("B")+" = (1, 3), so "+iv("D")+" = "+iv("A")+" + "+iv("C")+" − "+iv("B")+" = (2, 4)",
+          common:[{v:V(8,6), msg:"(8, 6) = "+iv("B")+" + "+iv("C")+" − "+iv("A")+" makes "+iv("A")+", "+iv("B")+", (8, 6), "+iv("C")+" a parallelogram in that order, not "+iv("ABCD")},
+                  {v:V(0,-2), msg:"(0, −2) = "+iv("A")+" + "+iv("B")+" − "+iv("C")+" makes "+iv("C")+", "+iv("A")+", (0, −2), "+iv("B")+" a parallelogram in that order, not "+iv("ABCD")}]}),
+        vecRow({q:"The midpoint ½("+iv("A")+" + "+iv("C")+") of the diagonal "+iv("AC"), d:2, ans:V(3,3), draw:"½("+iv("A")+" + "+iv("C")+")", drawPt:true, why:"½((1, 1) + (5, 5)) = ½(6, 6) = (3, 3)"}),
+        tfRow("The diagonals "+iv("AC")+" and "+iv("BD")+" have the same midpoint", true, "½("+iv("B")+" + "+iv("D")+") = ½((4, 2) + (2, 4)) = (3, 3) = ½("+iv("A")+" + "+iv("C")+"). The diagonals of a parallelogram bisect each other"),
+        multi("Every point "+iv("P")+" such that "+iv("A")+", "+iv("B")+", "+iv("C")+", "+iv("P")+" are the vertices of a parallelogram, in some order",
+          ["(3, 3)","(2, 4)","(6, 3)","(0, −2)","(8, 6)"], [1,3,4],
+          ["(3, 3) lies on the segment "+iv("AC")+", so "+iv("A")+", (3, 3) and "+iv("C")+" are on one line",
+           "it is "+iv("A")+" + "+iv("C")+" − "+iv("B")+": the parallelogram with diagonals "+iv("AC")+" and "+iv("BP"),
+           "the diagonals bisect each other, so the fourth vertex is the sum of two of the points minus the third, and (6, 3) is none of the three such points",
+           "it is "+iv("A")+" + "+iv("B")+" − "+iv("C")+": the parallelogram with diagonals "+iv("AB")+" and "+iv("CP"),
+           "it is "+iv("B")+" + "+iv("C")+" − "+iv("A")+": the parallelogram with diagonals "+iv("BC")+" and "+iv("AP")])],
+      moral:"Three points that are not on one line are vertices of exactly three parallelograms. In each, the fourth vertex is the sum of two of the points minus the third, and those two points are the ends of a diagonal." },
+
+    { seq:X+" = "+vfmt(e3x)+", &ensp;"+Y+" = "+vfmt(e3y)+" &ensp;in "+R3,
+      rows:[
+        vecRow({q:"The pair ("+iv("a")+", "+iv("b")+") with ("+iv("a")+" + "+iv("b")+", "+iv("a")+" − "+iv("b")+", 2"+iv("a")+") = (5, 1, 6)", d:2, none:true, ans:V(3,2),
+          why:iv("a")+" + "+iv("b")+" = 5 and "+iv("a")+" − "+iv("b")+" = 1 give "+iv("a")+" = 3 and "+iv("b")+" = 2, and then 2"+iv("a")+" = 6 holds as well",
+          ev:v=>"with ("+iv("a")+", "+iv("b")+") = "+vfmt(v)+", ("+iv("a")+" + "+iv("b")+", "+iv("a")+" − "+iv("b")+", 2"+iv("a")+") = "+vfmt([add(v[0],v[1]),sub(v[0],v[1]),mul(Q(2),v[0])])}),
+        vecRow({q:"The pair ("+iv("a")+", "+iv("b")+") with ("+iv("a")+" + "+iv("b")+", "+iv("a")+" − "+iv("b")+", 2"+iv("a")+") = (5, 1, 4)", d:2, none:true, ans:null,
+          why:"the first two coordinates force "+iv("a")+" = 3 and "+iv("b")+" = 2, and then 2"+iv("a")+" = 6 ≠ 4",
+          ev:v=>"with ("+iv("a")+", "+iv("b")+") = "+vfmt(v)+", ("+iv("a")+" + "+iv("b")+", "+iv("a")+" − "+iv("b")+", 2"+iv("a")+") = "+vfmt([add(v[0],v[1]),sub(v[0],v[1]),mul(Q(2),v[0])])}),
+        vecRow({q:"The pair ("+iv("s")+", "+iv("t")+") with "+iv("s")+X+" + "+iv("t")+Y+" = (2, −3, 7)", d:2, ph:"(s, t)", none:true, ans:V(2,-3),
+          why:iv("s")+X+" + "+iv("t")+Y+" = ("+iv("s")+", "+iv("t")+", 2"+iv("s")+" − "+iv("t")+"). The first two coordinates give "+iv("s")+" = 2 and "+iv("t")+" = −3, and the third is 4 + 3 = 7, as required",
+          ev:v=>"with ("+iv("s")+", "+iv("t")+") = "+vfmt(v)+", "+iv("s")+X+" + "+iv("t")+Y+" = "+vfmt(vadd(vscale(v[0],e3x),vscale(v[1],e3y)))}),
+        vecRow({q:"The pair ("+iv("s")+", "+iv("t")+") with "+iv("s")+X+" + "+iv("t")+Y+" = (1, 1, 0)", d:2, ph:"(s, t)", none:true, ans:null,
+          why:iv("s")+X+" + "+iv("t")+Y+" = ("+iv("s")+", "+iv("t")+", 2"+iv("s")+" − "+iv("t")+"). The first two coordinates give "+iv("s")+" = "+iv("t")+" = 1, but then 2"+iv("s")+" − "+iv("t")+" = 1 ≠ 0",
+          ev:v=>"with ("+iv("s")+", "+iv("t")+") = "+vfmt(v)+", "+iv("s")+X+" + "+iv("t")+Y+" = "+vfmt(vadd(vscale(v[0],e3x),vscale(v[1],e3y)))}),
+        tfRow("Two vectors of "+R3+" are equal if their first two coordinates are equal", false, "(1, 1, 0) and (1, 1, 1) agree in the first two coordinates but are different. Equality needs every coordinate to agree")],
+      moral:"An equation between vectors of "+R3+" is three equations between numbers. With only two unknowns, the third equation may fail, and then no solution exists." }
+    ];
+  })();
+
+  /* =====================================================================
+     MODE L: LENGTH AND DISTANCE
+     Lengths are exact surds; ok(entered) compares squares and signs.
+     ===================================================================== */
+  const lenRow=(q,v,why,o)=>numRow(Object.assign({q, ans:sroot(nsq(v)), why, surd:true},o||{}));
+  const BANK_L = [
+    { seq:X+" = (5, −12), &ensp;"+Y+" = (9, −12) &ensp;in "+R2,
+      fig:{win:[-2,11,-14,1], step:1, lstep:2, shapes:[
+        {t:"arrow",to:[5,-12],col:"v",lab:X,off:[-8,4,"end"]}, {t:"arrow",to:[9,-12],col:"st",lab:Y,off:[8,4]},
+        {t:"seg",p:[5,-12],q:[9,-12],col:"t",dash:true}]},
+      note:"The dashed segment joins the points "+X+" and "+Y+".",
+      rows:[
+        lenRow(nrm(X),V(5,-12),"√(5² + 12²) = √169 = 13"),
+        lenRow(nrm(Y),V(9,-12),"√(9² + 12²) = √225 = 15"),
+        lenRow(nrm(X+" − "+Y),V(-4,0),X+" − "+Y+" = (−4, 0), and √16 = 4"),
+        lenRow(nrm("−3"+X),V(-15,36),nrm(iv("t")+X)+" = |"+iv("t")+"| "+nrm(X)+", so "+nrm("−3"+X)+" = 3 · 13 = 39"),
+        tfRow(nrm(X+" + "+Y)+" = "+nrm(X)+" + "+nrm(Y), false, nrm(X+" + "+Y)+" = "+nrm("(14, −24)")+" = √772 ≈ 27.7849, while "+nrm(X)+" + "+nrm(Y)+" = 13 + 15 = 28. Close, but smaller, as the triangle inequality allows")],
+      moral:"Length is computed from the coordinates by Pythagoras' theorem. Multiplying by "+iv("t")+" multiplies length by |"+iv("t")+"|, but the length of a sum is in general less than the sum of the lengths." },
+
+    { seq:X+" = (2, −1, 2) &ensp;in "+R3,
+      rows:[
+        lenRow(nrm(X),V(2,-1,2),"√(4 + 1 + 4) = √9 = 3"),
+        vecRow({q:"The unit vector "+iv("u")+" = "+X+"/"+nrm(X), d:3, ans:V(Q(2,3),Q(-1,3),Q(2,3)),
+          why:X+"/3 = (2/3, −1/3, 2/3), and "+nrm(iv("u"))+" = "+nrm(X)+"/3 = 1",
+          ev:v=>nrm("("+v.map(fmtF).join(", ")+")")+" = "+fmtSurd(sroot(nsq(v)))}),
+        mcq("The numbers "+iv("t")+" with "+nrm(iv("t")+X)+" = 1",[
+          {t:"1/3 only", why:nrm("(−1/3)"+X)+" = |−1/3| · 3 = 1 as well"},
+          {t:"1/3 and −1/3", why:nrm(iv("t")+X)+" = 3|"+iv("t")+"|, which equals 1 exactly when |"+iv("t")+"| = 1/3"},
+          {t:"3 and −3", why:nrm("3"+X)+" = 9"},
+          {t:"there are none", why:nrm(iv("t")+X)+" = 3|"+iv("t")+"| takes every value in [0, ∞)"}],1),
+        lenRow(nrm("(1, −1, 1, −1)")+" in "+R4,V(1,-1,1,-1),"√(1 + 1 + 1 + 1) = 2: in "+R4+" the formula has four squares"),
+        lenRow("The distance between (1, 2, 3, 4) and (3, 3, 7, 6)",V(2,1,4,2),"the difference is (2, 1, 4, 2), and √(4 + 1 + 16 + 4) = √25 = 5")],
+      moral:"The same formulas work in every ℝ<sup>"+iv("d")+"</sup>, with "+iv("d")+" squares under the root. Dividing a nonzero vector by its length gives the unit vector in its direction." },
+
+    { seq:A_+" = (1, 4) &ensp;in "+R2,
+      fig:{win:[-6,8,-2,10], step:1, lstep:2, shapes:[
+        {t:"circ",c:[1,4],r:5,col:"t",dash:true,lab:"5",lp:[1+5*0.7071,4+5*0.7071]},
+        {t:"circ",c:[1,4],r:4,col:"v",dash:true,lab:"4",lp:[1-4*0.7071,4+4*0.7071],off:[-6,-4,"end"]},
+        {t:"circ",c:[1,4],r:3,col:"s",dash:true,lab:"3",lp:[1,7.1],off:[4,-3]},
+        {t:"pt",p:[1,4],col:"k",lab:A_}]},
+      note:"Dashed: the circles of radius 3, 4 and 5 around "+A_+". The "+sb("x",1)+"-axis is the set of points ("+iv("t")+", 0).",
+      rows:[
+        mcq("The points of the "+sb("x",1)+"-axis at distance 5 from "+A_,[
+          {t:"none", why:"(4, 0) is one: "+nrm("(4, 0) − (1, 4)")+" = "+nrm("(3, −4)")+" = 5"},
+          {t:"exactly one", why:"(4, 0) and (−2, 0) both qualify"},
+          {t:"exactly two", why:"("+iv("t")+" − 1)² + 16 = 25 gives "+iv("t")+" − 1 = ±3, so "+iv("t")+" = 4 or "+iv("t")+" = −2"},
+          {t:"infinitely many", why:"("+iv("t")+" − 1)² + 16 = 25 has just two solutions, 4 and −2"}],2),
+        vecRow({q:"One point of the "+sb("x",1)+"-axis at distance 5 from "+A_, d:2, ex:V(4,0),
+          pred:v=>{ const onAx=v[1][0]===0n, d2=nsq(vsub(v,V(1,4)));
+            if(!onAx) return {ok:false, text:vfmt(v)+" is not on the "+sb("x",1)+"-axis, whose points have second coordinate 0"};
+            if(eq(d2,Q(25))) return {ok:true, text:nrm(vfmt(v)+" − (1, 4)")+" = √25 = 5"};
+            return {ok:false, text:nrm(vfmt(v)+" − (1, 4)")+" = "+fmtSurd(sroot(d2))+", not 5"}; },
+          why:"("+iv("t")+" − 1)² + 16 = 25 gives "+iv("t")+" = 4 or "+iv("t")+" = −2, so (4, 0) and (−2, 0) both qualify"}),
+        mcq("The points of the "+sb("x",1)+"-axis at distance 4 from "+A_,[
+          {t:"none", why:"(1, 0) is at distance 4"},
+          {t:"exactly one", why:"("+iv("t")+" − 1)² + 16 = 16 gives "+iv("t")+" = 1: the axis touches the circle of radius 4 at (1, 0)"},
+          {t:"exactly two", why:"("+iv("t")+" − 1)² + 16 = 16 has the single solution "+iv("t")+" = 1"},
+          {t:"infinitely many", why:"("+iv("t")+" − 1)² + 16 = 16 has the single solution "+iv("t")+" = 1"}],1),
+        mcq("The points of the "+sb("x",1)+"-axis at distance 3 from "+A_,[
+          {t:"none", why:"("+iv("t")+" − 1)² + 16 = 9 would need ("+iv("t")+" − 1)² = −7. Every point of the axis is at distance at least 4 from "+A_},
+          {t:"exactly one", why:"the nearest point of the axis, (1, 0), is already at distance 4"},
+          {t:"exactly two", why:"every point of the axis is at distance at least 4 from "+A_},
+          {t:"infinitely many", why:"every point of the axis is at distance at least 4 from "+A_}],0),
+        mcq("The points of "+R2+" at distance 5 from "+A_,[
+          {t:"none", why:"(4, 0) is one"},
+          {t:"exactly one", why:"(4, 0) and (−2, 0) are two"},
+          {t:"exactly two", why:"(6, 4) is a third: "+nrm("(5, 0)")+" = 5"},
+          {t:"infinitely many", why:"they form the circle of radius 5 around "+A_}],3)],
+      moral:"The points at distance "+iv("r")+" from "+A_+" form a circle. A line meets it in two points, in one point or in none, according as "+iv("r")+" is larger than, equal to or smaller than the distance from "+A_+" to the line." },
+
+    { seq:X+" = (1, 2), &ensp;"+Y+" = (4, 6), &ensp;"+Z+" = (7, 10) &ensp;in "+R2,
+      fig:{win:[0,8,0,11], step:1, lstep:2, shapes:[
+        {t:"seg",p:[1,2],q:[7,10],col:"s",dash:true},
+        {t:"pt",p:[1,2],col:"v",lab:X}, {t:"pt",p:[4,6],col:"v",lab:Y,off:[8,6]}, {t:"pt",p:[7,10],col:"v",lab:Z,off:[-8,-6,"end"]}]},
+      rows:[
+        lenRow(nrm(X+" − "+Y),V(-3,-4),X+" − "+Y+" = (−3, −4), and √(9 + 16) = 5"),
+        lenRow(nrm(Y+" − "+Z),V(-3,-4),Y+" − "+Z+" = (−3, −4), and √(9 + 16) = 5"),
+        lenRow(nrm(X+" − "+Z),V(-6,-8),X+" − "+Z+" = (−6, −8), and √(36 + 64) = 10"),
+        mcq("Equality "+nrm(X+" − "+Z)+" = "+nrm(X+" − "+Y)+" + "+nrm(Y+" − "+Z)+" holds here because",[
+          {t:Y+" lies on the segment from "+X+" to "+Z, why:Y+" − "+X+" = (3, 4) = "+Z+" − "+Y+", so "+Y+" = ½("+X+" + "+Z+") is the midpoint of the segment"},
+          {t:"the three points have integer coordinates", why:"(0, 0), (3, 0) and (3, 4) have integer coordinates, but the distance 5 from the first to the third is less than 3 + 4"},
+          {t:"equality always holds in "+R2, why:"with "+Z+"′ = (7, 2), "+nrm(X+" − "+Z+"′")+" = 6, which is less than "+nrm(X+" − "+Y)+" + "+nrm(Y+" − "+Z+"′")+" = 5 + 5"},
+          {t:"the three distances are whole numbers", why:"the distances 3, 4 and 5 between (0, 0), (3, 0) and (3, 4) are whole numbers, but 5 &lt; 3 + 4"}],0),
+        tfRow("|"+sb("x",2)+" − "+sb("z",2)+"| ≤ "+nrm(X+" − "+Z), true, "|2 − 10| = 8 ≤ 10. In general ("+sb("x",iv("i"))+" − "+sb("z",iv("i"))+")² is one of the squares summed in "+nrm(X+" − "+Z)+"²")],
+      moral:"The triangle inequality "+nrm(X+" − "+Z)+" ≤ "+nrm(X+" − "+Y)+" + "+nrm(Y+" − "+Z)+" holds with equality exactly when "+Y+" lies on the segment from "+X+" to "+Z+": then the detour through "+Y+" costs nothing." },
+
+    { seq:X+", "+Y+" ∈ "+R4+" &ensp;with&ensp; "+X+" − "+Y+" = (1, −1, 3, −5)",
+      rows:[
+        lenRow(nrm(X+" − "+Y),V(1,-1,3,-5),"√(1 + 1 + 9 + 25) = √36 = 6"),
+        numRow({q:"The largest of the four numbers |"+sb("x",iv("i"))+" − "+sb("y",iv("i"))+"|", ans:S(5), surd:true, why:"the coordinate differences are 1, −1, 3 and −5, so the largest absolute value is 5, which is at most "+nrm(X+" − "+Y)+" = 6"}),
+        tfRow("For all "+X+", "+Y+" ∈ "+R4+": if "+nrm(X+" − "+Y)+" &lt; 10, then |"+sb("x",iv("i"))+" − "+sb("y",iv("i"))+"| &lt; 10 for every "+iv("i"), true,
+          "|"+sb("x",iv("i"))+" − "+sb("y",iv("i"))+"| ≤ "+nrm(X+" − "+Y)+" for each "+iv("i")+", since one square is at most the sum of all four"),
+        tfRow("For all "+X+", "+Y+" ∈ "+R4+": if |"+sb("x",iv("i"))+" − "+sb("y",iv("i"))+"| &lt; 10 for every "+iv("i")+", then "+nrm(X+" − "+Y)+" &lt; 10", false,
+          X+" − "+Y+" = (9, 9, 9, 9) has every coordinate below 10, but "+nrm(X+" − "+Y)+" = √324 = 18"),
+        numRow({q:"The largest δ such that, for all "+X+", "+Y+" ∈ "+R4+": if |"+sb("x",iv("i"))+" − "+sb("y",iv("i"))+"| &lt; δ for every "+iv("i")+", then "+nrm(X+" − "+Y)+" &lt; 10", ans:S(5), surd:true,
+          why:"if every |"+sb("x",iv("i"))+" − "+sb("y",iv("i"))+"| &lt; δ, then "+nrm(X+" − "+Y)+" &lt; √(4δ²) = 2δ, which is at most 10 when δ ≤ 5. For δ &gt; 5, four equal coordinate differences "+iv("c")+" with 5 ≤ "+iv("c")+" &lt; δ give "+nrm(X+" − "+Y)+" = 2"+iv("c")+" ≥ 10"})],
+      moral:"Each coordinate difference is at most the distance, and the distance is at most √"+iv("d")+" times the largest coordinate difference. That is why a sequence in ℝ<sup>"+iv("d")+"</sup> converges exactly when every coordinate converges." }
+  ];
+
+  /* =====================================================================
+     MODE M: METRIC AXIOMS
+     Each item: a set (dim 1 or 2) and an exact rational-valued d.
+     ax rows: kind ∈ nonneg | ident | sym | tri; ref = a reference counterexample.
+     ===================================================================== */
+  const dd=(a,b)=>iv("d")+"("+a+", "+b+")";
+  const AXQ={
+    nonneg: dd(X,Y)+" ≥ 0 for all "+X+", "+Y,
+    ident:  dd(X,Y)+" = 0 if and only if "+X+" = "+Y,
+    sym:    dd(X,Y)+" = "+dd(Y,X)+" for all "+X+", "+Y,
+    tri:    dd(X,Y)+" ≤ "+dd(X,Z)+" + "+dd(Z,Y)+" for all "+X+", "+Y+", "+Z
+  };
+  const ax=(kind,ans,why,ref)=>({k:"ax",kind,q:AXQ[kind],ans,why,ref});
+  const sub1=k=>sb("x",k), suby=k=>sb("y",k);
+  const BANK_M = [
+    { set:R2, dim:2, def:dd(X,Y)+" = |"+sub1(1)+" − "+suby(1)+"| + |"+sub1(2)+" − "+suby(2)+"|", name:"the taxicab distance",
+      d:(x,y)=>add(absQ(sub(x[0],y[0])),absQ(sub(x[1],y[1]))),
+      rows:[
+        ax("nonneg",true,"a sum of absolute values is nonnegative"),
+        ax("ident",true,"the sum is 0 only if both terms are 0, that is, "+sub1(1)+" = "+suby(1)+" and "+sub1(2)+" = "+suby(2)+"; and "+dd(X,X)+" = 0"),
+        ax("sym",true,"|"+sub1(1)+" − "+suby(1)+"| = |"+suby(1)+" − "+sub1(1)+"|, and likewise for the second coordinate"),
+        ax("tri",true,"for each coordinate, |"+sub1(iv("i"))+" − "+suby(iv("i"))+"| ≤ |"+sub1(iv("i"))+" − "+sb("z",iv("i"))+"| + |"+sb("z",iv("i"))+" − "+suby(iv("i"))+"| by the triangle inequality for numbers; add the two inequalities"),
+        tfRow(iv("d")+" is a distance on "+R2,true,"all four conditions hold")],
+      moral:"The taxicab distance is the length of a path that moves only parallel to the axes. It is a distance on "+R2+", different from the Euclidean one: "+dd("(0, 0)","(1, 1)")+" = 2, not √2." },
+
+    { set:R2, dim:2, def:dd(X,Y)+" = |"+sub1(1)+" − "+suby(1)+"|",
+      d:(x,y)=>absQ(sub(x[0],y[0])),
+      rows:[
+        ax("nonneg",true,"an absolute value is nonnegative"),
+        ax("ident",false,X+" = (0, 0) and "+Y+" = (0, 1) are different, but "+dd(X,Y)+" = 0: "+iv("d")+" ignores the second coordinate",[V(0,0),V(0,1)]),
+        ax("sym",true,"|"+sub1(1)+" − "+suby(1)+"| = |"+suby(1)+" − "+sub1(1)+"|"),
+        ax("tri",true,"|"+sub1(1)+" − "+suby(1)+"| ≤ |"+sub1(1)+" − "+sb("z",1)+"| + |"+sb("z",1)+" − "+suby(1)+"| is the triangle inequality for numbers"),
+        tfRow(iv("d")+" is a distance on "+R2,false,"the condition “"+dd(X,Y)+" = 0 only if "+X+" = "+Y+"” fails")],
+      moral:"Every condition holds except one. A function with all the properties of a distance except that "+dd(X,Y)+" = 0 may hold for "+X+" ≠ "+Y+" is called a pseudometric: this one cannot tell apart points that differ only in the second coordinate." },
+
+    { set:"ℝ", dim:1, def:dd(X,Y)+" = ("+X+" − "+Y+")²",
+      d:(x,y)=>{ const t=sub(x[0],y[0]); return mul(t,t); },
+      rows:[
+        ax("nonneg",true,"a square is nonnegative"),
+        ax("ident",true,"("+X+" − "+Y+")² = 0 exactly when "+X+" − "+Y+" = 0"),
+        ax("sym",true,"("+X+" − "+Y+")² = ("+Y+" − "+X+")²"),
+        ax("tri",false,"for "+X+" = 0, "+Y+" = 2, "+Z+" = 1: "+dd("0","2")+" = 4 &gt; "+dd("0","1")+" + "+dd("1","2")+" = 1 + 1",[V(0),V(2),V(1)]),
+        tfRow(iv("d")+" is a distance on ℝ",false,"the triangle inequality fails")],
+      moral:"Squaring breaks the triangle inequality, because a point halfway makes the detour cheaper: two steps of length 1 cost 1 + 1 = 2, while the direct step of length 2 costs 4." },
+
+    { set:"ℝ", dim:1, def:dd(X,Y)+" = "+X+" − "+Y,
+      d:(x,y)=>sub(x[0],y[0]),
+      rows:[
+        ax("nonneg",false,dd("0","1")+" = −1 &lt; 0",[V(0),V(1)]),
+        ax("ident",true,X+" − "+Y+" = 0 exactly when "+X+" = "+Y),
+        ax("sym",false,dd("0","1")+" = −1 but "+dd("1","0")+" = 1",[V(0),V(1)]),
+        ax("tri",true,"("+X+" − "+Z+") + ("+Z+" − "+Y+") = "+X+" − "+Y+", so the inequality holds, with equality every time"),
+        tfRow(iv("d")+" is a distance on ℝ",false,"nonnegativity and symmetry fail")],
+      moral:X+" − "+Y+" records direction as well as size. The triangle inequality holds, with equality every time, but a distance can be neither negative nor depend on the order of the two points." },
+
+    { set:R2, dim:2, def:dd(X,Y)+" = max{|"+sub1(1)+" − "+suby(1)+"|, |"+sub1(2)+" − "+suby(2)+"|}", name:"the max distance",
+      d:(x,y)=>maxQ(absQ(sub(x[0],y[0])),absQ(sub(x[1],y[1]))),
+      rows:[
+        ax("nonneg",true,"the larger of two absolute values is nonnegative"),
+        ax("ident",true,"the maximum is 0 only if both absolute values are 0, that is, "+X+" = "+Y),
+        ax("sym",true,"each absolute value is unchanged when "+X+" and "+Y+" are swapped"),
+        ax("tri",true,"for each "+iv("i")+", |"+sub1(iv("i"))+" − "+suby(iv("i"))+"| ≤ |"+sub1(iv("i"))+" − "+sb("z",iv("i"))+"| + |"+sb("z",iv("i"))+" − "+suby(iv("i"))+"| ≤ "+dd(X,Z)+" + "+dd(Z,Y)+"; so the larger of the two left-hand sides is at most "+dd(X,Z)+" + "+dd(Z,Y)),
+        tfRow(iv("d")+" is a distance on "+R2,true,"all four conditions hold")],
+      moral:"The max distance is the largest coordinate difference. On "+R2+", max{|"+sub1(1)+" − "+suby(1)+"|, |"+sub1(2)+" − "+suby(2)+"|} ≤ "+nrm(X+" − "+Y)+" ≤ √2 · max{…}, so the max and Euclidean distances agree about which sequences converge." }
+  ];
+  // Does the witness violate the condition? Exact evaluation.
+  function axCheck(it,kind,pts){
+    const d=it.d, P=p=>it.dim===1?fmtF(p[0]):vfmt(p), D=(a,b)=>dd(P(a),P(b)), [x,y,z]=pts;
+    if(kind==="nonneg"){ const v=d(x,y); return sgn(v)<0 ? {viol:true, text:D(x,y)+" = "+fmtF(v)+" &lt; 0"} : {viol:false, text:D(x,y)+" = "+fmtF(v)+", which is not negative"}; }
+    if(kind==="ident"){ const v=d(x,y), same=veq(x,y);
+      if(!same&&sgn(v)===0) return {viol:true, text:P(x)+" ≠ "+P(y)+", but "+D(x,y)+" = 0"};
+      if(same&&sgn(v)!==0) return {viol:true, text:D(x,y)+" = "+fmtF(v)+" ≠ 0"};
+      return {viol:false, text: same ? "the two points are equal and "+D(x,y)+" = 0, as required" : "the two points differ and "+D(x,y)+" = "+fmtF(v)+" ≠ 0, as required"}; }
+    if(kind==="sym"){ const v=d(x,y), w=d(y,x);
+      return eq(v,w) ? {viol:false, text:D(x,y)+" = "+D(y,x)+" = "+fmtF(v)} : {viol:true, text:D(x,y)+" = "+fmtF(v)+" but "+D(y,x)+" = "+fmtF(w)}; }
+    const l=d(x,y), r1=d(x,z), r2=d(z,y), r=add(r1,r2);
+    return cmp(l,r)>0 ? {viol:true, text:D(x,y)+" = "+fmtF(l)+" &gt; "+D(x,z)+" + "+D(z,y)+" = "+fmtF(r1)+" + "+fmtF(r2)}
+                      : {viol:false, text:D(x,y)+" = "+fmtF(l)+" ≤ "+D(x,z)+" + "+D(z,y)+" = "+fmtF(r1)+" + "+fmtF(r2)};
+  }
+
+  /* =====================================================================
+     MODE S: SEQUENCES IN ℝ^d
+     nval rows: valid(N) decides exactly whether ‖x_n − a‖ < ε for every n ≥ N
+     (the distance decreases in n, so N is valid iff the inequality holds at N).
+     ===================================================================== */
+  const nval=o=>Object.assign({k:"nval"},o);
+  const nk=iv("n")+"<sub>"+iv("k")+"</sub>";
+  const xs=s=>sb("x",s);
+  const S1d=e=>nval({e, q:"ε = "+fmtF(e)+": find "+iv("N")+" with "+nrm(xn)+" &lt; ε for every "+nn+" ≥ "+iv("N"),
+    valid:N=>5n*e[1] < e[0]*N, dist:N=>nrm(xs(N))+" = 5/"+N+(Number(N)<1e6?" ≈ "+dec4(5/Number(N)):""), dname:nrm(xn)});
+  const S2d=e=>nval({e, q:"ε = "+fmtF(e)+": find "+iv("N")+" with "+nrm(xn+" − (1, 0)")+" &lt; ε for every "+nn+" ≥ "+iv("N"),
+    valid:N=>(N*N+1n)*e[1]*e[1] < e[0]*e[0]*N*N*N*N,
+    dist:N=>{ const n=Number(N); return nrm(xs(N)+" − (1, 0)")+" = √(1/"+N+"² + 1/"+N+"⁴) ≈ "+dec4(Math.sqrt(1/(n*n)+1/(n*n*n*n))); }, dname:nrm(xn+" − (1, 0)")});
+  const sinR=n=>[(n%2?-1:1), n%2 ? 0 : ((n/2)%2 ? -1 : 1)];          // ((−1)^n, cos(nπ/2))
+  const BANK_S = [
+    { seq:xn+" = (3/"+nn+", −4/"+nn+") &ensp;in "+R2+", &ensp;"+A_+" = (0, 0)",
+      note:nrm(xn+" − (0, 0)")+" = √(9/"+nn+"² + 16/"+nn+"²) = 5/"+nn+". The plot shows "+xs(1)+", …, "+xs(30)+", darker for larger "+nn+", and the ball of radius ε = 1 around "+A_+".",
+      fig:{win:[-1.5,3.5,-4.5,1.5], ax:false, step:0.5, lstep:1, shapes:[
+        {t:"circ",c:[0,0],r:1,col:"v",dash:true,fill:"rgba(90,27,166,0.08)"},
+        {t:"terms",f:n=>[3/n,-4/n],nMax:30,labs:[1,2,3],lim:[0,0]}]},
+      rows:[ S1d(Q(1)), S1d(Q(1,10)), S1d(Q(1,20)),
+        mcq("Choose a rule that gives a valid "+iv("N")+" for every ε &gt; 0, or say that no such rule exists",[
+          {t:"any "+iv("N")+" &gt; 5/ε", why:"if "+nn+" ≥ "+iv("N")+" &gt; 5/ε, then "+nrm(xn)+" = 5/"+nn+" ≤ 5/"+iv("N")+" &lt; ε"},
+          {t:"any "+iv("N")+" &gt; 3/ε", why:"for ε = 0.1, "+iv("N")+" = 31 gives "+nrm(xs(31))+" = 5/31 ≈ 0.1613 ≥ ε"},
+          {t:"any "+iv("N")+" &gt; 4/ε, since each coordinate is then less than ε in absolute value", why:"each coordinate below ε does not make the distance below ε: for ε = 0.1, "+iv("N")+" = 41 gives "+nrm(xs(41))+" = 5/41 ≈ 0.1220 ≥ ε"},
+          {t:"none exists, since for some ε no "+iv("N")+" is valid", why:"every ε has a valid "+iv("N")+": any "+iv("N")+" &gt; 5/ε"}],0,{keep:false, hq:"A rule for every ε"}),
+        tfRow(xn+" → (0, 0)",true,"the rule “any "+iv("N")+" &gt; 5/ε” gives a valid "+iv("N")+" for every ε &gt; 0")],
+      moral:"The distance combines both coordinates: here "+nrm(xn)+" = 5/"+nn+", larger than either coordinate. Making each coordinate smaller than ε does not make the distance smaller than ε; for that, each coordinate must be smaller than ε/√2." },
+
+    { seq:xn+" = (("+nn+" + 1)/"+nn+", (−1)<sup>"+nn+"</sup>/"+nn+"²) &ensp;in "+R2,
+      note:"The plot shows "+xs(1)+", …, "+xs(40)+", darker for larger "+nn+".",
+      fig:{win:[0.7,2.3,-1.2,0.5], ax:false, step:0.1, lstep:0.5, shapes:[{t:"terms",f:n=>[(n+1)/n,(n%2?-1:1)/(n*n)],nMax:40,labs:[1,2,3]}]},
+      rows:[
+        mcq("The sequence ("+xn+")",[
+          {t:"converges to (1, 0)", why:"("+nn+" + 1)/"+nn+" = 1 + 1/"+nn+" → 1 and |(−1)<sup>"+nn+"</sup>/"+nn+"²| = 1/"+nn+"² → 0, and a sequence in "+R2+" converges when each coordinate does"},
+          {t:"converges to (0, 0)", why:"the first coordinate 1 + 1/"+nn+" tends to 1, not 0"},
+          {t:"converges to (2, −1)", why:"(2, −1) is the first term, "+xs(1)+", not the limit"},
+          {t:"does not converge, because the second coordinate changes sign", why:"the sign does not matter: |(−1)<sup>"+nn+"</sup>/"+nn+"²| = 1/"+nn+"² → 0"}],0,{keep:false}),
+        tfRow(nrm(xn+" − (1, 0)")+" ≤ √2/"+nn+" for every "+nn,true,nrm(xn+" − (1, 0)")+"² = 1/"+nn+"² + 1/"+nn+"⁴ ≤ 2/"+nn+"²"),
+        S2d(Q(1,10)),
+        tfRow("The sequence ("+xn+") is bounded",true,"0 &lt; ("+nn+" + 1)/"+nn+" ≤ 2 and |(−1)<sup>"+nn+"</sup>/"+nn+"²| ≤ 1, so "+nrm(xn)+" ≤ √5. In any case, every convergent sequence is bounded")],
+      moral:"The bound √2/"+nn+" gives the rule "+iv("N")+" &gt; 10√2 ≈ 14.14 for ε = 1/10, so "+iv("N")+" = 15: valid, but not the least. The least valid "+iv("N")+" is 11." },
+
+    { seq:xn+" = (1/"+nn+", (−1)<sup>"+nn+"</sup> "+nn+"/("+nn+" + 1)) &ensp;in "+R2,
+      note:"The plot shows "+xs(1)+", …, "+xs(40)+", darker for larger "+nn+".",
+      fig:{win:[-0.2,1.2,-1.2,1.2], ax:false, step:0.1, lstep:0.5, shapes:[{t:"terms",f:n=>[1/n,(n%2?-1:1)*n/(n+1)],nMax:40,labs:[1,2,3]}]},
+      rows:[
+        mcq("The sequence ("+xn+")",[
+          {t:"converges to (0, 1)", why:"only the even terms approach (0, 1); the odd terms approach (0, −1)"},
+          {t:"converges to (0, 0)", why:"|(−1)<sup>"+nn+"</sup> "+nn+"/("+nn+" + 1)| ≥ 1/2, so "+nrm(xn)+" ≥ 1/2 for every "+nn},
+          {t:"does not converge", why:"the second coordinate is close to 1 for large even "+nn+" and close to −1 for large odd "+nn+", so it has no limit, and neither has ("+xn+")"}],2,{keep:false}),
+        tfRow("The sequence ("+xn+") is bounded",true,"|1/"+nn+"| ≤ 1 and |(−1)<sup>"+nn+"</sup> "+nn+"/("+nn+" + 1)| &lt; 1, so "+nrm(xn)+" &lt; √2"),
+        tfRow("By the Bolzano–Weierstrass theorem in "+R2+", ("+xn+") has a convergent subsequence",true,"the sequence is bounded, which is the theorem's hypothesis"),
+        multi("Every limit of a convergent subsequence of ("+xn+")",["(0, 0)","(0, 1)","(1, 1)","(0, −1)"],[1,3],
+          ["every term has "+nrm(xn)+" ≥ 1/2, so no subsequence approaches (0, 0)",
+           "the even terms (1/2"+kk+", 2"+kk+"/(2"+kk+" + 1)) converge to (0, 1)",
+           "the first coordinate 1/"+sb("n",kk)+" tends to 0 along every subsequence",
+           "the odd terms converge to (0, −1)"])],
+      moral:"A bounded sequence in "+R2+" that does not converge can have several subsequential limits. The Bolzano–Weierstrass theorem guarantees at least one." },
+
+    { seq:xn+" = ((−1)<sup>"+nn+"</sup>, "+nn+"(1 + (−1)<sup>"+nn+"</sup>)) &ensp;in "+R2,
+      note:"For odd "+nn+", "+xn+" = (−1, 0); for even "+nn+", "+xn+" = (1, 2"+nn+"). The plot shows "+xs(1)+", …, "+xs(20)+", with the vertical axis compressed.",
+      fig:{win:[-2,2,-4,44], ax:false, free:true, step:0.5, lstep:1, stepy:4, lstepy:8, shapes:[{t:"terms",f:n=>[(n%2?-1:1), n%2?0:2*n],nMax:20,labs:[1,2,4]}]},
+      rows:[
+        tfRow("The sequence ("+xn+") is bounded",false,"for even "+nn+", "+nrm(xn)+" ≥ 2"+nn+", which exceeds every bound"),
+        mcq("The sequence ("+xn+")",[
+          {t:"converges to (−1, 0)", why:"the even terms (1, 2"+nn+") stay far from (−1, 0)"},
+          {t:"does not converge", why:"it is unbounded, and every convergent sequence is bounded"}],1,{keep:false}),
+        tfRow("The Bolzano–Weierstrass theorem applies to ("+xn+")",false,"its hypothesis is that the sequence is bounded, and ("+xn+") is not"),
+        mcq("A rule "+nk+" for which ("+sb("x",nk)+") converges",[
+          {t:nk+" = 2"+kk, why:xs("2"+kk)+" = (1, 4"+kk+"): the second coordinate tends to +∞"},
+          {t:nk+" = 2"+kk+" − 1", why:"every odd term is (−1, 0), so ("+xs("2"+kk+" − 1")+") is constant and converges to (−1, 0)"},
+          {t:nk+" = "+kk+"²", why:kk+"² is even for even "+kk+", and then "+xs(kk+"²")+" = (1, 2"+kk+"²), so the subsequence is unbounded"},
+          {t:"none exists, because ("+xn+") is unbounded", why:"the odd terms form a convergent subsequence"}],1)],
+      moral:"The Bolzano–Weierstrass theorem gives a sufficient condition, not a necessary one. An unbounded sequence may still have a convergent subsequence, as here." },
+
+    { kind:"extract",
+      seq:xn+" = ((−1)<sup>"+nn+"</sup>, cos("+nn+"π/2)) &ensp;in "+R2,
+      note:"cos("+nn+"π/2) is 0 for odd "+nn+", −1 for "+nn+" = 2, 6, 10, …, and 1 for "+nn+" = 4, 8, 12, …. The plot shows the three values the terms take.",
+      pre:{label:"Assumes", text:"you have seen the proof of the Bolzano–Weierstrass theorem in ℝ<sup>"+iv("d")+"</sup> by successive extraction: take a subsequence along which the first coordinate converges, then a subsequence of it along which the second coordinate converges as well."},
+      fig:{win:[-1.6,1.6,-1.5,1.5], ax:false, step:0.5, lstep:1, shapes:[
+        {t:"pt",p:[-1,0],col:"v",lab:nn+" odd",off:[0,-10,"middle"]},
+        {t:"pt",p:[1,-1],col:"v",lab:nn+" = 2, 6, 10, …",off:[-8,4,"end"]},
+        {t:"pt",p:[1,1],col:"v",lab:nn+" = 4, 8, 12, …",off:[-8,4,"end"]}]},
+      term:sinR,
+      r1:[{lab:"k",a:1,b:0},{lab:"2k",a:2,b:0},{lab:"2k − 1",a:2,b:-1},{lab:"k²",sq:true}],
+      r2:[{lab:"j",a:1,b:0},{lab:"2j",a:2,b:0},{lab:"2j − 1",a:2,b:-1}],
+      finals:["(−1, 0)","(1, 1)","(1, −1)","(1, 0)","(0, 0)"],
+      moral:"In "+R2+" the theorem is proved by extracting twice: first a subsequence along which the first coordinate converges, then, inside it, one along which the second converges too. A subsequence of a convergent sequence converges to the same limit, so the first coordinate still converges after the second extraction." }
+  ];
+
+  /* =====================================================================
+     MODE B: OPEN BALLS
+     ===================================================================== */
+  const O_=iv("o");
+  const PTS=["(0.5, 0.5)","(0.3, −0.6)","(0.9, 0)","(−0.5, 0.6)","(0.6, 0.6)","(1, 0.2)"].map((s,i)=>iv("p")+"<sub>"+(i+1)+"</sub> = "+s);
+  const BANK_B = [
+    { seq:A_+" = (1, −1), &ensp;"+iv("r")+" = 5: &ensp;"+ball("5",A_)+" = {"+X+" ∈ "+R2+" : "+nrm(X+" − "+A_)+" &lt; 5}",
+      fig:{win:[-5,7,-7,5], step:1, lstep:2, shapes:[
+        {t:"circ",c:[1,-1],r:5,col:"v",dash:true,fill:"rgba(90,27,166,0.08)"},
+        {t:"pt",p:[1,-1],col:"k",lab:A_},
+        ...[[4,3],[-2,2],[5,-4],[-3,1],[6,-1],[0,3]].map(p=>({t:"pt",p,col:"t",r:3,lab:"("+fmtN(p[0])+", "+fmtN(p[1])+")",off:[5,-6]}))]},
+      note:"The dashed circle is the boundary of the ball; it is not part of "+ball("5",A_)+".",
+      rows:[
+        multi("Every point that belongs to "+ball("5",A_),["(4, 3)","(−2, 2)","(5, −4)","(−3, 1)","(6, −1)","(0, 3)"],[1,3,5],
+          ["(4, 3) − "+A_+" = (3, 4), at distance exactly 5: on the boundary circle, not in the open ball",
+           "(−2, 2) − "+A_+" = (−3, 3), at distance √18 ≈ 4.2426 &lt; 5",
+           "(5, −4) − "+A_+" = (4, −3), at distance exactly 5: on the boundary circle, not in the open ball",
+           "(−3, 1) − "+A_+" = (−4, 2), at distance √20 ≈ 4.4721 &lt; 5",
+           "(6, −1) − "+A_+" = (5, 0), at distance exactly 5: on the boundary circle, not in the open ball",
+           "(0, 3) − "+A_+" = (−1, 4), at distance √17 ≈ 4.1231 &lt; 5"]),
+        tfRow(A_+" ∈ "+ball("5",A_),true,nrm(A_+" − "+A_)+" = 0 &lt; 5: every ball contains its centre"),
+        numRow({q:"The largest "+iv("r")+" &gt; 0 with (4, 3) ∉ "+ball(iv("r"),A_), ans:S(5), surd:true, none:true,
+          why:"(4, 3) is at distance 5 from "+A_+", so (4, 3) ∈ "+ball(iv("r"),A_)+" exactly when 5 &lt; "+iv("r")+". It is outside for every "+iv("r")+" ≤ 5, and 5 is the largest such "+iv("r")})],
+      moral:"An open ball contains exactly the points at distance strictly less than "+iv("r")+" from the centre. The points at distance exactly "+iv("r")+" form the boundary circle and are excluded." },
+
+    { seq:"Open balls in ℝ: &ensp;"+ball(iv("r"),A_)+" = {"+X+" ∈ ℝ : |"+X+" − "+A_+"| &lt; "+iv("r")+"}, for "+iv("r")+" &gt; 0",
+      rows:[
+        mcq(ball("1/2","3")+" is",[
+          {t:"(5/2, 7/2)", why:"|"+X+" − 3| &lt; 1/2 means 5/2 &lt; "+X+" &lt; 7/2"},
+          {t:"[5/2, 7/2]", why:"the endpoints are at distance exactly 1/2 from 3, so they are excluded"},
+          {t:"(3, 7/2)", why:"the ball also contains points to the left of 3, such as 2.9"},
+          {t:"(2, 4)", why:"that is "+ball("1","3")}],0,{keep:false}),
+        vecRow({q:"The pair ("+A_+", "+iv("r")+") with "+ball(iv("r"),A_)+" = (−1, 4)", d:2, ph:"(a, r)", none:true, ans:V(Q(3,2),Q(5,2)),
+          why:"the centre is the midpoint (−1 + 4)/2 = 3/2, and the radius is half the length, 5/2",
+          ev:v=> sgn(v[1])<=0 ? "the radius must be positive" : "with ("+A_+", "+iv("r")+") = "+vfmt(v)+", "+ball(iv("r"),A_)+" = ("+fmtF(sub(v[0],v[1]))+", "+fmtF(add(v[0],v[1]))+")"}),
+        vecRow({q:"The pair ("+A_+", "+iv("r")+") with "+ball(iv("r"),A_)+" = [0, 1]", d:2, ph:"(a, r)", none:true, ans:null,
+          why:"an open interval ("+A_+" − "+iv("r")+", "+A_+" + "+iv("r")+") has no smallest element, while [0, 1] has the smallest element 0",
+          ev:v=> sgn(v[1])<=0 ? "the radius must be positive" : "with ("+A_+", "+iv("r")+") = "+vfmt(v)+", "+ball(iv("r"),A_)+" = ("+fmtF(sub(v[0],v[1]))+", "+fmtF(add(v[0],v[1]))+"), an open interval"}),
+        tfRow("Every bounded open interval ("+iv("p")+", "+iv("q")+"), with "+iv("p")+" &lt; "+iv("q")+", is an open ball in ℝ",true,"("+iv("p")+", "+iv("q")+") = "+ball(iv("r"),A_)+" with "+A_+" = ("+iv("p")+" + "+iv("q")+")/2 and "+iv("r")+" = ("+iv("q")+" − "+iv("p")+")/2"),
+        tfRow("(0, ∞) is an open ball in ℝ",false,"every ball ("+A_+" − "+iv("r")+", "+A_+" + "+iv("r")+") is bounded, and (0, ∞) is not")],
+      moral:"In ℝ, the open balls are exactly the bounded open intervals: the centre is the midpoint, and the radius is half the length." },
+
+    { seq:O_+" = (0, 0), &ensp;"+iv("b")+" = (3, 4) &ensp;in "+R2+", &ensp;"+nrm(iv("b"))+" = 5",
+      fig:{win:[-2.5,10.5,-2.5,10.5], step:1, lstep:2, shapes:[
+        {t:"circ",c:[0,0],r:1,col:"v",fill:"rgba(90,27,166,0.10)"},
+        {t:"circ",c:[3,4],r:5,col:"t",dash:true,lab:ball("5",iv("b")),lp:[3+5*0.7071,4+5*0.7071]},
+        {t:"circ",c:[3,4],r:6,col:"s",dash:true,lab:ball("6",iv("b")),lp:[3+6*0.866,4-6*0.5],off:[4,12]},
+        {t:"pt",p:[0,0],col:"k",lab:O_,off:[-6,14,"end"]}, {t:"pt",p:[3,4],col:"k",lab:iv("b")}]},
+      note:"Shaded: "+ball("1",O_)+". Dashed: the boundaries of "+ball("5",iv("b"))+" and "+ball("6",iv("b"))+".",
+      rows:[
+        tfRow(ball("1",O_)+" ⊆ "+ball("5",iv("b")),false,"the point (−0.3, −0.4) is in "+ball("1",O_)+", at distance 0.5 from "+O_+", but its distance from "+iv("b")+" is "+nrm("(3.3, 4.4)")+" = 5.5 ≥ 5"),
+        vecRow({q:"A point of "+ball("1",O_)+" that is not in "+ball("5",iv("b")), d:2, ex:V(Q(-3,10),Q(-2,5)),
+          pred:v=>{ const a=nsq(v), b=nsq(vsub(v,V(3,4)));
+            if(cmp(a,Q(1))>=0) return {ok:false, text:nrm(vfmt(v))+" = "+fmtSurd(sroot(a))+" ≥ 1, so "+vfmt(v)+" is not in "+ball("1",O_)};
+            if(cmp(b,Q(25))<0) return {ok:false, text:vfmt(v)+" is in "+ball("1",O_)+", but its distance from "+iv("b")+" is "+fmtSurd(sroot(b))+" &lt; 5, so it is in "+ball("5",iv("b"))+" too"};
+            return {ok:true, text:nrm(vfmt(v))+" = "+fmtSurd(sroot(a))+" &lt; 1, and its distance from "+iv("b")+" is "+fmtSurd(sroot(b))+" ≥ 5"}; },
+          why:"the points of "+ball("1",O_)+" on the far side of "+O_+" from "+iv("b")+", such as (−0.3, −0.4), are at distance more than 5 from "+iv("b")}),
+        tfRow(ball("1",O_)+" ⊆ "+ball("6",iv("b")),true,"if "+nrm(X)+" &lt; 1, then "+nrm(X+" − "+iv("b"))+" ≤ "+nrm(X)+" + "+nrm(iv("b"))+" &lt; 1 + 5 = 6, by the triangle inequality"),
+        numRow({q:"The smallest "+iv("r")+" with "+ball("1",O_)+" ⊆ "+ball(iv("r"),iv("b")), ans:S(6), surd:true, none:true,
+          why:iv("r")+" = 6 works, as above. For "+iv("r")+" &lt; 6, the point −"+iv("t")+"(3, 4)/5, with max{0, "+iv("r")+" − 5} ≤ "+iv("t")+" &lt; 1, lies in "+ball("1",O_)+" but at distance 5 + "+iv("t")+" ≥ "+iv("r")+" from "+iv("b")}),
+        tfRow(ball("1",O_)+" and "+ball("4",iv("b"))+" have no point in common",true,"a common point "+X+" would give "+nrm(iv("b"))+" ≤ "+nrm(iv("b")+" − "+X)+" + "+nrm(X)+" &lt; 4 + 1 = 5, but "+nrm(iv("b"))+" = 5")],
+      moral:"The triangle inequality decides inclusions: "+ball(iv("s"),A_)+" ⊆ "+ball(iv("r"),iv("b"))+" whenever "+nrm(A_+" − "+iv("b"))+" + "+iv("s")+" ≤ "+iv("r")+". The same argument shows, in the next chapter, that every open ball is an open set." },
+
+    { seq:"The open quadrant "+iv("Q")+" = {"+X+" ∈ "+R2+" : "+sub1(1)+" &gt; 0, "+sub1(2)+" &gt; 0}, and the closed half-plane "+iv("H")+" = {"+X+" ∈ "+R2+" : "+sub1(2)+" ≥ 0}",
+      fig:{win:[-1.5,6.5,-1.5,6.5], step:1, lstep:2, shapes:[
+        {t:"region",pts:[[0,0],[6.5,0],[6.5,6.5],[0,6.5]],fill:"rgba(156,175,136,0.22)"},
+        {t:"seg",p:[0,0],q:[6.5,0],col:"s",dash:"4 3",w:2},{t:"seg",p:[0,0],q:[0,6.5],col:"s",dash:"4 3",w:2},
+        {t:"circ",c:[2,3],r:2,col:"v",dash:true},
+        {t:"pt",p:[2,3],col:"k",lab:"(2, 3)"}]},
+      note:"Shaded: "+iv("Q")+", whose dashed edges are not part of it. Dashed circle: the boundary of "+ball("2","(2, 3)")+".",
+      rows:[
+        numRow({q:"The largest "+iv("r")+" with "+ball(iv("r"),"(2, 3)")+" ⊆ "+iv("Q"), ans:S(2), surd:true, none:true,
+          why:"if "+nrm(X+" − (2, 3)")+" &lt; 2, then |"+sub1(1)+" − 2| &lt; 2 and |"+sub1(2)+" − 3| &lt; 2, so "+sub1(1)+" &gt; 0 and "+sub1(2)+" &gt; 1. For "+iv("r")+" &gt; 2, the point (0, 3) lies in "+ball(iv("r"),"(2, 3)")+" but not in "+iv("Q")}),
+        numRow({q:"The largest "+iv("r")+" with "+ball(iv("r"),"(3, 4)")+" ⊆ "+ball("10","(0, 0)"), ans:S(5), surd:true, none:true,
+          why:nrm("(3, 4)")+" = 5, so "+ball("5","(3, 4)")+" ⊆ "+ball("10","(0, 0)")+" by the triangle inequality. For "+iv("r")+" &gt; 5, the point (6, 8), at distance 10 from (0, 0), lies in "+ball(iv("r"),"(3, 4)")}),
+        numRow({q:"The largest "+iv("r")+" with "+ball(iv("r"),"(5, 0)")+" ⊆ "+iv("H"), ans:null, surd:true, none:true,
+          why:"every ball "+ball(iv("r"),"(5, 0)")+" contains the point (5, −"+iv("r")+"/2), which is not in "+iv("H")+". No "+iv("r")+" works, so there is no largest"}),
+        tfRow("Every point of "+iv("Q")+" is the centre of some open ball contained in "+iv("Q"),true,"for "+A_+" ∈ "+iv("Q")+", take "+iv("r")+" = min{"+sb("a",1)+", "+sb("a",2)+"}, as for (2, 3)"),
+        tfRow("Every point of "+iv("H")+" is the centre of some open ball contained in "+iv("H"),false,"(5, 0) is not, nor is any other point of the "+sub1(1)+"-axis")],
+      moral:"A set is called open when each of its points is the centre of some ball inside the set. The open quadrant and every open ball are open sets; the closed half-plane is not, because of its points on the axis. This is the definition of the next chapter." },
+
+    { seq:"Balls of radius 1 around (0, 0):<br>taxicab, |"+sub1(1)+"| + |"+sub1(2)+"| &lt; 1; &ensp;Euclidean, "+nrm(X)+" &lt; 1;<br>max, max{|"+sub1(1)+"|, |"+sub1(2)+"|} &lt; 1",
+      fig:{win:[-1.4,1.4,-1.4,1.4], step:0.2, lstep:1, shapes:[
+        {t:"poly",pts:[[-1,-1],[1,-1],[1,1],[-1,1]],col:"t",dash:true},
+        {t:"circ",c:[0,0],r:1,col:"s",dash:true},
+        {t:"poly",pts:[[1,0],[0,1],[-1,0],[0,-1]],col:"v",dash:true},
+        ...[[0.5,0.5],[0.3,-0.6],[0.9,0],[-0.5,0.6],[0.6,0.6],[1,0.2]].map((p,i)=>({t:"pt",p,col:"k",r:2.8,lab:iv("p")+"<sub>"+(i+1)+"</sub>",off:[[-5,12,"end"],[5,-5],[-4,14,"end"],[5,-5],[5,-6],[5,-5]][i]}))]},
+      note:"Dashed boundaries: the taxicab ball (violet), the Euclidean ball (sage) and the max ball (terracotta). The points "+iv("p")+"<sub>1</sub>, …, "+iv("p")+"<sub>6</sub> are listed in the questions.",
+      pre:{label:"Uses", text:"the taxicab and max distances of the Metric axioms exercises."},
+      rows:[
+        multi("Every point in the taxicab ball",PTS,[1,2],
+          ["0.5 + 0.5 = 1, not less than 1: on the boundary","0.3 + 0.6 = 0.9 &lt; 1","0.9 + 0 = 0.9 &lt; 1","0.5 + 0.6 = 1.1 ≥ 1","0.6 + 0.6 = 1.2 ≥ 1","1 + 0.2 = 1.2 ≥ 1"]),
+        multi("Every point in the max ball",PTS,[0,1,2,3,4],
+          ["max{0.5, 0.5} = 0.5 &lt; 1","max{0.3, 0.6} = 0.6 &lt; 1","max{0.9, 0} = 0.9 &lt; 1","max{0.5, 0.6} = 0.6 &lt; 1","max{0.6, 0.6} = 0.6 &lt; 1","max{1, 0.2} = 1, not less than 1: on the boundary"]),
+        mcq("The taxicab ball of radius 1 around (0, 0) is",[
+          {t:"the inside of the square with corners (±1, 0) and (0, ±1)", why:"|"+sub1(1)+"| + |"+sub1(2)+"| = 1 is the square with these corners, standing on a corner"},
+          {t:"the inside of the square with corners (±1, ±1)", why:"that is the max ball"},
+          {t:"the open disk of radius 1", why:"that is the Euclidean ball"}],0,{keep:false}),
+        tfRow("taxicab ball ⊆ Euclidean ball ⊆ max ball",true,"max{|"+sub1(1)+"|, |"+sub1(2)+"|} ≤ "+nrm(X)+" ≤ |"+sub1(1)+"| + |"+sub1(2)+"|, so |"+sub1(1)+"| + |"+sub1(2)+"| &lt; 1 implies "+nrm(X)+" &lt; 1, which implies max{|"+sub1(1)+"|, |"+sub1(2)+"|} &lt; 1")],
+      moral:"A ball depends on the distance: a square standing on a corner, a disk, or a square. Each contains a smaller ball of each other kind with the same centre, so the three distances give the same open sets." }
+  ];
+  const BANK={V:BANK_V, L:BANK_L, M:BANK_M, S:BANK_S, B:BANK_B};
+
+  /* =====================================================================
+     UI
+     ===================================================================== */
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const cap=s=>{ s=String(s); return s.charAt(0).toUpperCase()+s.slice(1); };   // text that starts with math (a tag) is left as it is
+  const plain=s=>String(s).replace(/<[^>]+>/g,"");
+  const optT=o=>typeof o==="string"?o:o.t;
+  const labRule=s=>s.replace(/([kj])/g,"<i>$1</i>");
+  const INSTR={
+    V:"Vectors are added, and multiplied by numbers, coordinate by coordinate. Enter a vector as a list such as (3, −1/2); entries may be integers, fractions or decimals. Where no answer exists, choose “None exists”.",
+    L:nrm(X)+" = √("+sb("x",1)+"² + ⋯ + "+sb("x",iv("d"))+"²), and the distance between "+X+" and "+Y+" is "+nrm(X+" − "+Y)+". Every length asked for here is a whole number.",
+    M:"A distance on a set "+iv("X")+" is a function "+iv("d")+" satisfying the four conditions below. Decide which hold. For each one that fails, give a counterexample; it is checked by evaluation.",
+    S:"("+xn+") converges to "+A_+" if for every ε &gt; 0 there is "+iv("N")+" with "+nrm(xn+" − "+A_)+" &lt; ε for every "+nn+" ≥ "+iv("N")+"; equivalently, every coordinate converges. ("+xn+") is bounded if "+nrm(xn)+" ≤ "+iv("M")+" for some "+iv("M")+" and every "+nn+".",
+    B:"For "+A_+" ∈ ℝ<sup>"+iv("d")+"</sup> and "+iv("r")+" &gt; 0, "+ball(iv("r"),A_)+" = {"+X+" : "+nrm(X+" − "+A_)+" &lt; "+iv("r")+"}: the points at distance strictly less than "+iv("r")+" from "+A_+". Where no answer exists, choose “None exists”."
+  };
+  const EX_INSTR="Step 1: choose a rule "+nk+" along which the first coordinate converges. Step 2: choose a further rule "+sb("k",jj)+" along which the second coordinate converges as well. Then say where the resulting subsequence goes.";
+  const FBHINT={
+    V:"Complete every row and press Check. A wrong answer is evaluated, so you can see what it does.",
+    L:"Complete every row and press Check. Lengths are compared exactly, by their squares.",
+    M:"Answer every row. For each condition you mark False, enter a counterexample, then press Check.",
+    S:"Complete every row and press Check. A wrong "+iv("N")+" is shown the first term that lies too far from the limit.",
+    B:"Complete every row and press Check. A wrong answer is evaluated, so you can see what it does."
+  };
+  const EX_HINT="Choose a rule. A rule along which the coordinate has no limit is rejected, with the values it gives; choose again.";
+
+  let mode="V";
+  const idx={V:0,L:0,M:0,S:0,B:0};
+  let st={};
+  const stats={attempted:new Set(), solved:new Set(), revealed:new Set()};
+  const key=()=>mode+idx[mode];
+  const item=()=>BANK[mode][idx[mode]];
+  const markSolved=k=>{ if(!stats.revealed.has(k)) stats.solved.add(k); };
+
+  // Least valid N for nval rows, by search (the distance decreases in n).
+  Object.values(BANK).forEach(bank=>bank.forEach(it=>(it.rows||[]).forEach(r=>{ if(r.k==="nval"){ let N=1n; while(!r.valid(N)) N++; r.least=N; } })));
+
+  function fresh(){
+    const it=item();
+    if(it.kind==="extract") st={s1:null, s2:null, final:undefined, log:[], wrong:0};
+    else st={ans:it.rows.map(r=>r.k==="multi"?new Set():((r.k==="vec"||r.k==="num"||r.k==="nval")?"":undefined)),
+             none:it.rows.map(()=>false), wit:it.rows.map(r=>r.k==="ax"?["","",""]:null)};
+  }
+  function tf(name,cur){ return '<span class="tf"><button data-tf="'+name+'" data-val="1" class="'+(cur===true?'on':'')+'">True</button><button data-tf="'+name+'" data-val="0" class="'+(cur===false?'on':'')+'">False</button></span>'; }
+  const prereqHTML=it=>it.pre ? '<p class="prereq"><b>'+it.pre.label+'</b> '+it.pre.text+'</p>' : '';
+  const ph=r=> r.ph ? r.ph : r.k==="nval" ? "" : r.k==="num" ? "a number" : (r.d===1?"a":r.d===2?"(a, b)":r.d===3?"(a, b, c)":"(a, b, c, d)");
+  const inCls=r=> r.k==="vec" ? "vin d"+r.d : r.k==="num" ? "vin surd" : "vin d1";
+
+  /* ---------- live figure: the student's 2-vectors are drawn as they are typed ---------- */
+  function figExtra(it){
+    const out=[];
+    if(mode!=="V"||!it.rows) return out;
+    it.rows.forEach((r,i)=>{ if(r.k!=="vec"||!r.draw||st.none[i]) return; const v=parseVec(st.ans[i],2); if(!v) return;
+      const p=v.map(approx), f=r.drawFrom||[0,0], to=[f[0]+p[0], f[1]+p[1]];
+      const [w0,w1,h0,h1]=it.fig.win; if(!(to[0]>=w0&&to[0]<=w1&&to[1]>=h0&&to[1]<=h1)) return;
+      const right=to[0]>w1-(w1-w0)*0.25, off=right?[-6,14,"end"]:[6,12];
+      if(r.drawPt){   // a point, not a vector: draw it, and any segments joining it to given points
+        (r.drawSegs||[]).forEach(e=>out.push({t:"seg",p:e,q:to,col:"t",dash:"4 3",w:1.6}));
+        out.push({t:"pt",p:to,col:"t",lab:r.draw,off});
+      } else out.push({t:"arrow",from:f,to,col:"t",dash:"4 3",lab:r.draw,off}); });
+    return out;
+  }
+  function drawFig(){ const it=item(); if(!it.fig) return; $("figwrap").innerHTML=planeSVG(it.fig,figExtra(it)); }
+
+  function inputRow(r,i){
+    const dis=st.none[i]?' disabled':'';
+    let h='<span class="wit"><label>'+(r.k==="nval"?iv("N")+" = ":"")+'<input class="'+inCls(r)+'" type="text" data-in="'+i+'" value="'+esc(st.ans[i])+'" placeholder="'+ph(r)+'" autocomplete="off" spellcheck="false"'+dis+'></label>';
+    if(r.none) h+='<button class="chip none'+(st.none[i]?' on':'')+'" data-none="'+i+'">None exists</button>';
+    return h+'</span>';
+  }
+  function witHTML(it,r,i){
+    const names=r.kind==="tri"?["x","y","z"]:["x","y"], php=it.dim===1?"a":"(a, b)";
+    return '<div class="wits"><span class="wl">Counterexample:</span>'+names.map((n,j)=>'<label>'+iv(n)+' = <input class="vin '+(it.dim===1?'d1':'')+'" type="text" data-wit="'+i+':'+j+'" value="'+esc(st.wit[i][j])+'" placeholder="'+php+'" autocomplete="off" spellcheck="false"></label>').join("")+'</div>';
+  }
+  function rowOrder(r){ const o=r.opts.map((_,j)=>j); if(!r.keep) o.sort((p,q)=>plain(optT(r.opts[p])).localeCompare(plain(optT(r.opts[q])))); return o; }
+  function head(it){
+    let h=prereqHTML(it);
+    if(mode==="M") h+='<div class="lbl">The function</div><div class="ineq">On '+it.set+': &ensp;'+it.def+'</div>';
+    else h+='<div class="lbl">'+(mode==="S"?"The sequence":"Given")+'</div><div class="ineq">'+it.seq+'</div>';
+    if(it.note) h+='<p class="gcap" style="text-align:left;margin:2px 0 8px">'+it.note+'</p>';
+    if(it.fig) h+='<div id="figwrap" class="fig"></div>';
+    return h;
+  }
+  function renderRows(it){
+    let h=head(it)+'<div class="rows">';
+    it.rows.forEach((r,i)=>{
+      h+='<div class="qrow" data-row="'+i+'"><span class="qname">'+r.q+'</span>';
+      if(r.k==="tf"||r.k==="ax") h+=tf("r"+i,st.ans[i]);
+      else if(r.k==="mcq"||r.k==="multi") h+='<span class="chips">'+rowOrder(r).map(j=>{ const on = r.k==="multi" ? st.ans[i].has(j) : st.ans[i]===j;
+        return '<button class="chip'+(on?' on':'')+'" data-r="'+i+'" data-opt="'+j+'">'+optT(r.opts[j])+'</button>'; }).join("")+'</span>';
+      else h+=inputRow(r,i);
+      if(r.k==="ax"&&st.ans[i]===false) h+=witHTML(it,r,i);
+      h+='</div>';
+    });
+    h+='</div>';
+    if(it.rows.some(r=>r.k==="multi")) h+='<p class="gcap" style="text-align:left">Where a question asks for every item, select all that apply.</p>';
+    $("ex").innerHTML=h; drawFig();
+  }
+
+  /* ---------- the successive-extraction game ---------- */
+  const lin=(a,b,v)=>(a===1?"":a)+v+(b<0?" − "+(-b):b>0?" + "+b:"");
+  const ruleF=r=>r.sq?(k=>k*k):(k=>r.a*k+r.b);
+  const vals=(it,f,c,m)=>{ const out=[]; for(let j=1;j<=m;j++) out.push(it.term(f(j))[c]); return out; };
+  const constant=a=>a.every(v=>v===a[0]);
+  const listV=a=>a.slice(0,4).map(fmtN).join(", ")+", …";
+  const compF=it=>{ const f1=ruleF(it.r1[st.s1]), f2=ruleF(it.r2[st.s2]); return j=>f1(f2(j)); };
+  const compLab=it=>{ const a=it.r1[st.s1], b=it.r2[st.s2]; return lin(a.a*b.a, a.a*b.b+a.b, iv("j")); };
+  const ptS=p=>"("+fmtN(p[0])+", "+fmtN(p[1])+")";
+  function renderExtract(it){
+    let h=head(it);
+    h+='<ol class="steps">'+st.log.map(s=>'<li>'+s+'</li>').join("")+'</ol>';
+    if(st.s1===null){
+      h+='<div class="qrow"><span class="qname">Step 1: choose '+nk+' so that the first coordinate of ('+sb("x",nk)+') converges</span><span class="chips">'+
+        it.r1.map((r,j)=>'<button class="chip" data-s1="'+j+'">'+nk+' = '+labRule(r.lab)+'</button>').join("")+'</span></div>';
+    } else if(st.s2===null){
+      h+='<div class="qrow"><span class="qname">Step 2: choose '+sb("k",jj)+' so that the second coordinate converges as well, along '+iv("n")+'<sub>'+sb("k",jj)+'</sub></span><span class="chips">'+
+        it.r2.map((r,j)=>'<button class="chip" data-s2="'+j+'">'+sb("k",jj)+' = '+labRule(r.lab)+'</button>').join("")+'</span></div>';
+    } else {
+      h+='<div class="qrow" data-row="final"><span class="qname">The subsequence ('+xs(compLab(it))+') converges to</span><span class="chips">'+
+        it.finals.map((f,j)=>'<button class="chip'+(st.final===j?' on':'')+'" data-final="'+j+'">'+f+'</button>').join("")+'</span></div>';
+    }
+    $("ex").innerHTML=h; drawFig();
+  }
+  function chooseRule(step,j){
+    const it=item();
+    if(step===1){
+      const r=it.r1[j], f=ruleF(r), v1=vals(it,f,0,8), v2=vals(it,f,1,8), lab=nk+" = "+labRule(r.lab);
+      if(!constant(v1)){ st.wrong++;
+        setFB('<p class="verdict bad">Along '+lab+', the first coordinate takes the values '+listV(v1)+': it has no limit.</p><p class="words">Choose another rule.</p>'); return; }
+      st.s1=j;
+      const second = constant(v2) ? 'takes the values '+listV(v2)+': it converges already, so any further rule will do' : 'takes the values '+listV(v2)+': it has no limit yet';
+      st.log.push('Step 1: '+lab+'. First coordinate '+fmtN(v1[0])+' throughout; the second '+(constant(v2)?'is '+fmtN(v2[0])+' throughout':'still alternates')+'.');
+      render();
+      setFB('<p class="verdict ok">Along '+lab+', the first coordinate is '+fmtN(v1[0])+' for every '+kk+', so it converges.</p><p class="words">The second coordinate '+second+'.</p>');
+    } else {
+      st.s2=j; const f=compF(it), lab2=sb("k",jj)+" = "+labRule(it.r2[j].lab), v2=vals(it,f,1,8);
+      if(!constant(v2)){ st.s2=null; st.wrong++;
+        setFB('<p class="verdict bad">With '+lab2+', the terms are '+xs(compLab2(it,j))+', and the second coordinate takes the values '+listV(v2)+': it has no limit.</p><p class="words">Choose another rule.</p>'); return; }
+      st.log.push('Step 2: '+lab2+', so '+iv("n")+'<sub>'+sb("k",jj)+'</sub> = '+compLab(it)+'. Second coordinate '+fmtN(v2[0])+' throughout.');
+      render();
+      setFB('<p class="verdict ok">With '+lab2+', the terms are '+xs(compLab(it))+', and the second coordinate is '+fmtN(v2[0])+' for every '+jj+'.</p><p class="words">The first coordinate still converges, since this is a subsequence of the subsequence chosen in step 1. Now say where the subsequence goes, and press Check.</p>');
+    }
+  }
+  const compLab2=(it,j)=>{ const a=it.r1[st.s1], b=it.r2[j]; return lin(a.a*b.a, a.a*b.b+a.b, iv("j")); };
+
+  /* ---------- render and events ---------- */
+  function render(){
+    const it=item();
+    $("instr").innerHTML = it.kind==="extract" ? EX_INSTR : INSTR[mode];
+    if(it.kind==="extract") renderExtract(it); else renderRows(it);
+    $("counter").textContent=(idx[mode]+1)+" / "+BANK[mode].length;
+    $("prev").disabled=idx[mode]===0;
+    $("next").disabled=idx[mode]===BANK[mode].length-1;
+    renderScore();
+  }
+  function renderScore(){
+    const a=stats.attempted.size, s=stats.solved.size;
+    $("score").innerHTML = a===0 ? "No exercises attempted yet." : "Solved <b>"+s+"</b> of "+a+" attempted this session.";
+  }
+  const setFB=h=>{ $("fb").innerHTML=h; };
+  const resetFB=()=>setFB('<p class="hint">'+(item().kind==="extract"?EX_HINT:FBHINT[mode])+'</p>');
+
+  $("ex").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b||b.disabled) return;
+    if(b.dataset.s1!==undefined){ chooseRule(1,+b.dataset.s1); return; }
+    if(b.dataset.s2!==undefined){ chooseRule(2,+b.dataset.s2); return; }
+    if(b.dataset.final!==undefined){ st.final=+b.dataset.final; render(); return; }
+    if(b.dataset.tf){ st.ans[+b.dataset.tf.slice(1)]=b.dataset.val==="1"; }
+    else if(b.dataset.none!==undefined){ const i=+b.dataset.none; st.none[i]=!st.none[i]; }
+    else if(b.dataset.r!==undefined){ const i=+b.dataset.r, j=+b.dataset.opt, r=item().rows[i];
+      if(r.k==="multi"){ st.ans[i].has(j)?st.ans[i].delete(j):st.ans[i].add(j); } else st.ans[i]=j; }
+    else return;
+    render();
+  });
+  $("ex").addEventListener("input",e=>{
+    const t=e.target;
+    if(t.dataset.in!==undefined){ st.ans[+t.dataset.in]=t.value; if(mode==="V") drawFig(); }
+    else if(t.dataset.wit){ const [i,j]=t.dataset.wit.split(":").map(Number); st.wit[i][j]=t.value; }
+  });
+  $("seg").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-mode]"); if(!b) return;
+    mode=b.dataset.mode;
+    $("seg").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    load();
+  });
+  $("prev").addEventListener("click",()=>{ if(idx[mode]>0){ idx[mode]--; load(); } });
+  $("next").addEventListener("click",()=>{ if(idx[mode]<BANK[mode].length-1){ idx[mode]++; load(); } });
+  $("clear").addEventListener("click",()=>{ fresh(); resetFB(); render(); });
+  $("check").addEventListener("click",check);
+  $("reveal").addEventListener("click",reveal);
+  function load(){ fresh(); resetFB(); render(); }
+
+  /* =====================================================================
+     CHECKING
+     Each judge returns {ok, head, text}. judged === null means "reveal".
+     ===================================================================== */
+  const isqrt=n=>{ if(n<2n) return n; let x=B(Math.floor(Math.sqrt(Number(n)))); while(x*x>n) x--; while((x+1n)*(x+1n)<=n) x++; return x; };
+  function surdToQ(a){ if(a.s===0) return Q(0); const n=isqrt(a.q[0]), d=isqrt(a.q[1]);
+    return (n*n===a.q[0]&&d*d===a.q[1]) ? Q(B(a.s)*n,d) : null; }
+  const isPosInt=s=>/^\d+$/.test(String(s).trim())&&B(String(s).trim())>0n;
+  const sep=r=>r.q+": ";
+
+  function judgeVec(r,i,J){
+    const truth = r.pred ? "for example "+vfmt(r.ex) : r.ans===null ? "none exists" : vfmt(r.ans);
+    const h=sep(r)+truth+".";
+    if(!J) return {ok:true, head:h, text:r.why};
+    if(J.none[i]) return r.ans===null ? {ok:true, head:h, text:"right, none exists: "+r.why}
+                                      : {ok:false, head:h, text:"one exists: "+(r.pred?vfmt(r.ex):vfmt(r.ans))+". "+cap(r.why)};
+    const s=String(J.ans[i]).trim(), v=parseVec(s,r.d);
+    if(!v) return {ok:false, head:h, text:"“"+esc(s)+"” is not a vector with "+r.d+" coordinates; enter it as "+ph(r)+". "+cap(r.why)};
+    if(r.pred){ const p=r.pred(v); return p.ok ? {ok:true, head:h, text:"right: "+p.text} : {ok:false, head:h, text:p.text+". "+cap(r.why)}; }
+    if(r.ans===null) return {ok:false, head:h, text:(r.ev?r.ev(v)+". ":"")+"No vector works: "+r.why};
+    if(veq(v,r.ans)) return {ok:true, head:h, text:r.why};
+    const c=(r.common||[]).find(c=>veq(c.v,v));
+    if(c) return {ok:false, head:h, text:c.msg+". "+cap(r.why)};
+    return {ok:false, head:h, text:"not "+vfmt(v)+(r.ev?": "+r.ev(v):"")+". "+cap(r.why)};
+  }
+  function judgeNum(r,i,J){
+    const truth = r.ans===null ? "none exists" : fmtSurd(r.ans)+(r.ans.s!==0&&!surdToQ(r.ans)?" ≈ "+dec4(sapprox(r.ans)):"");
+    const h=sep(r)+truth+".";
+    if(!J) return {ok:true, head:h, text:r.why};
+    if(J.none[i]) return r.ans===null ? {ok:true, head:h, text:"right, none exists: "+r.why}
+                                      : {ok:false, head:h, text:"it exists: "+fmtSurd(r.ans)+". "+cap(r.why)};
+    const s=String(J.ans[i]).trim(), a=parseSurd(s);
+    if(!a) return {ok:false, head:h, text:"“"+esc(s)+"” is not a number this tool can read; use forms such as −3/2, 2√17 or √3/300. "+cap(r.why)};
+    const t=surdToQ(a), evq = r.evq&&t ? r.evq(t) : null;
+    if(r.ans===null) return {ok:false, head:h, text:(evq?evq+". ":"")+"No number works: "+r.why};
+    if(seq(a,r.ans)) return {ok:true, head:h, text:r.why};
+    const shown= /\./.test(s) ? esc(s) : fmtSurd(a)+(a.s!==0&&!t?" ≈ "+dec4(sapprox(a)):"");
+    return {ok:false, head:h, text:"not "+shown+(evq?": "+evq:"")+". "+cap(r.why)};
+  }
+  function judgeNval(r,i,J){
+    const el=fmtF(r.e), h=sep(r)+"the least valid "+iv("N")+" is "+r.least+".";
+    const why=N=>iv("N")+" = "+N+": "+r.dist(N)+" &lt; ε = "+el+", and the distance decreases as "+nn+" grows, so every "+nn+" ≥ "+N+" qualifies";
+    if(!J) return {ok:true, head:h, text:why(r.least)};
+    const s=String(J.ans[i]).trim();
+    if(!isPosInt(s)) return {ok:false, head:h, text:"“"+esc(s)+"” is not a natural number"};
+    const N=B(s);
+    if(r.valid(N)) return {ok:true, head:"ε = "+el+": "+iv("N")+" = "+N+" is valid.", text:why(N)+(N===r.least?"; it is also the least valid "+iv("N"):"")};
+    return {ok:false, head:h, text:iv("N")+" = "+N+" fails at "+nn+" = "+N+": "+r.dist(N)+" ≥ ε = "+el+"; try a larger "+iv("N")};
+  }
+  function judgeAx(it,r,i,J){
+    const word=b=>b?"holds":"fails";
+    const h=sep(r)+word(r.ans)+".";
+    if(!J) return {ok:true, head:h, text:r.why};
+    const mine=J.ans[i];
+    if(mine!==r.ans){
+      if(r.ans) return {ok:false, head:h, text:"it holds: "+r.why};
+      return {ok:false, head:h, text:"it fails: "+r.why};
+    }
+    if(r.ans) return {ok:true, head:h, text:r.why};
+    const n=r.kind==="tri"?3:2, pts=[];
+    for(let j=0;j<n;j++){ const s=String(J.wit[i][j]).trim(), p= it.dim===1 ? (parseQ(s)?[parseQ(s)]:null) : parseVec(s,2);
+      if(!p) return {ok:false, head:h, text:"it does fail, but “"+esc(s)+"” is not a point of "+(it.dim===1?"ℝ":R2)+". "+cap(r.why)}; pts.push(p); }
+    const c=axCheck(it,r.kind,pts);
+    return c.viol ? {ok:true, head:h, text:"your counterexample works: "+c.text}
+                  : {ok:false, head:h, text:"it does fail, but your example does not show it: "+c.text+". "+cap(r.why)};
+  }
+  function judgeRows(it,J){
+    return it.rows.map((r,i)=>{
+      if(r.k==="vec") return judgeVec(r,i,J);
+      if(r.k==="num") return judgeNum(r,i,J);
+      if(r.k==="nval") return judgeNval(r,i,J);
+      if(r.k==="ax") return judgeAx(it,r,i,J);
+      if(r.k==="tf"){ const ok=!J||J.ans[i]===r.ans;
+        return {ok, head:r.q+": "+(r.ans?"true":"false")+(ok?'':' (you said '+(J.ans[i]?'true':'false')+')')+'.', text:r.why}; }
+      if(r.k==="mcq"){ const a=r.ans, why=r.opts[a].why, c=J?J.ans[i]:a, ok=c===a, co=r.opts[c];
+        return {ok, head:(r.hq||r.q)+": "+optT(r.opts[a])+'.', text: ok ? why : 'not “'+optT(co)+'”: '+co.why+'. '+cap(why)}; }
+      const truth=new Set(r.ans), mine=J?J.ans[i]:truth;
+      const extra=[...mine].filter(j=>!truth.has(j)), miss=r.ans.filter(j=>!mine.has(j)), ok=!extra.length&&!miss.length;
+      return {ok, head:r.q+': '+r.ans.map(j=>r.opts[j]).join(", ")+'.',
+        text: ok ? r.ans.map(j=>r.opts[j]+': '+r.why[j]).join("; ") : extra.map(j=>r.opts[j]+' is not one: '+r.why[j]).concat(miss.map(j=>r.opts[j]+' is one: '+r.why[j])).join("; ")};
+    });
+  }
+  function exTruth(it){ const f=compF(it), p=it.term(f(8)); return ptS(p); }
+  function exRows(it,J){
+    const truth=exTruth(it), j=J?J.final:it.finals.indexOf(truth), ok=it.finals[j]===truth;
+    return [{ok, head:"The subsequence ("+xs(compLab(it))+") converges to "+truth+".", text:"every one of its terms equals "+truth+(ok?"":", not "+it.finals[j])}];
+  }
+
+  function listFeedback(rows){
+    let h='<ul class="notes">', right=0;
+    rows.forEach(r=>{ if(r.ok) right++; h+='<li class="'+(r.ok?'ok':'')+'"><b>'+r.head+'</b> '+cap(r.text)+'.</li>'; });
+    return {html:h+'</ul>', right};
+  }
+  const verdict=(right,n)=>'<p class="verdict '+(right===n?'ok':'bad')+'">'+right+' of '+n+' correct.</p>';
+  function markRows(rows){ document.querySelectorAll("#ex .qrow").forEach((r,i)=>{ if(!rows[i]) return; r.classList.remove("right","wrong"); r.classList.add(rows[i].ok?"right":"wrong"); }); }
+
+  function incomplete(it){
+    return it.rows.some((r,i)=>{
+      if(r.k==="multi") return false;
+      if(r.k==="vec"||r.k==="num"||r.k==="nval") return !st.none[i]&&!String(st.ans[i]).trim();
+      if(st.ans[i]===undefined) return true;
+      if(r.k==="ax"&&st.ans[i]===false) return st.wit[i].slice(0,r.kind==="tri"?3:2).some(s=>!String(s).trim());
+      return false;
+    });
+  }
+  function check(){
+    const it=item(), k=key();
+    if(it.kind==="extract"){
+      if(st.s2===null||st.final===undefined){ setFB('<p class="verdict warn">Complete both steps and choose where the subsequence goes first.</p>'); return; }
+      stats.attempted.add(k);
+      const rows=exRows(it,st); markRows(rows);
+      const {html}=listFeedback(rows), ok=rows[0].ok, clean=ok&&st.wrong===0;
+      if(clean) markSolved(k);
+      setFB('<p class="verdict '+(clean?'ok':'bad')+'">'+(ok ? (st.wrong ? 'Correct, after '+st.wrong+' rejected '+(st.wrong>1?'choices':'choice')+'. Press Clear to play again without one.' : 'Correct.') : 'Not quite.')+'</p>'+html+(ok?'<p class="moral">'+it.moral+'</p>':''));
+    } else {
+      if(incomplete(it)){ setFB('<p class="verdict warn">'+(mode==="M"?'Answer every row, and give a counterexample for each condition you mark False.':'Answer every question first: enter a value or choose “None exists” where it is offered.')+'</p>'); return; }
+      stats.attempted.add(k);
+      const rows=judgeRows(it,st); markRows(rows);
+      const {html,right}=listFeedback(rows); if(right===rows.length) markSolved(k);
+      setFB(verdict(right,rows.length)+html+(right===rows.length?'<p class="moral">'+it.moral+'</p>':''));
+    }
+    renderScore();
+  }
+  function reveal(){
+    const it=item(), k=key();
+    stats.attempted.add(k); stats.revealed.add(k); stats.solved.delete(k);
+    const note='<p class="verdict warn">The answer is shown. It counts as revealed, not solved.</p>';
+    if(it.kind==="extract"){
+      fresh(); st.s1=1; st.s2=1;
+      st.log=['Step 1: '+nk+' = 2'+kk+'. First coordinate 1 throughout; the second still alternates.',
+              'Step 2: '+sb("k",jj)+' = 2'+jj+', so '+iv("n")+'<sub>'+sb("k",jj)+'</sub> = 4'+jj+'. Second coordinate 1 throughout.'];
+      st.final=it.finals.indexOf(exTruth(it));
+      render(); setFB(note+'<p class="words">One path is shown. Choosing '+nk+' = 2'+kk+' − 1 in step 1 also works: the second coordinate is then 0 throughout, and any further rule leads to (−1, 0).</p>'+listFeedback(exRows(it,null)).html+'<p class="moral">'+it.moral+'</p>');
+    } else {
+      st.ans=it.rows.map(r=> r.k==="multi" ? new Set(r.ans)
+        : r.k==="vec" ? (r.pred?vfmt(r.ex):r.ans?vfmt(r.ans):"")
+        : r.k==="num" ? (r.ans?fmtSurd(r.ans):"")
+        : r.k==="nval" ? String(r.least) : r.ans);
+      st.none=it.rows.map(r=>(r.k==="vec"||r.k==="num")&&r.ans===null);
+      st.wit=it.rows.map(r=>r.k==="ax" ? (r.ans?["","",""]:r.ref.map(p=>it.dim===1?fmtF(p[0]):vfmt(p)).concat(["","",""]).slice(0,3)) : null);
+      render(); setFB(note+listFeedback(judgeRows(it,null)).html+'<p class="moral">'+it.moral+'</p>');
+    }
+    renderScore();
+  }
+
+  window.__t7={BANK,Q,V,parseSurd,fmtSurd,parseVec,parseQ,vfmt,nsq,sroot,seq,axCheck,judgeRows,surdToQ,planeSVG,state:()=>st};
+  load();
+})();
+</script>
+</body>
+</html>
