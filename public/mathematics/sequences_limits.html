@@ -273,7 +273,7 @@
         {t:"any "+iv("N")+" &gt; 5/ε", why:"if "+iv("n")+" ≥ "+iv("N")+" &gt; 5/ε, then |"+an+" − 2| = 5/("+iv("n")+" + 3) &lt; 5/"+iv("n")+" ≤ 5/"+iv("N")+" &lt; ε"},
         {t:"any "+iv("N")+" &gt; 1/ε", why:"for ε = 0.1, "+iv("N")+" = 11 gives |"+aN(11)+" − 2| = 5/14 ≈ 0.3571 ≥ ε"},
         {t:"any "+iv("N")+" &gt; 2/ε", why:"for ε = 0.1, "+iv("N")+" = 21 gives |"+aN(21)+" − 2| = 5/24 ≈ 0.2083 ≥ ε"},
-        {t:"no valid "+iv("N")+" for some ε", why:"every ε has a valid "+iv("N")+": any "+iv("N")+" &gt; 5/ε"}], ans:0},
+        {t:"none exists, since for some ε no "+iv("N")+" is valid", why:"every ε has a valid "+iv("N")+": any "+iv("N")+" &gt; 5/ε"}], ans:0},
       concl:[true,"the rule “any "+iv("N")+" &gt; 5/ε” gives a valid "+iv("N")+" for every ε &gt; 0"],
       moral:"The bound 5/("+iv("n")+" + 3) &lt; 5/"+iv("n")+" gives a simpler rule than the exact threshold "+iv("N")+" &gt; 5/ε − 3. Any "+iv("N")+" larger than a valid one is also valid, so a rule need not give the least "+iv("N")+"." },
 
@@ -288,7 +288,7 @@
         {t:"any "+iv("N")+" &gt; 1/ε²", why:"if "+iv("n")+" ≥ "+iv("N")+" &gt; 1/ε², then √"+iv("n")+" &gt; 1/ε, so 1/√"+iv("n")+" &lt; ε"},
         {t:"any "+iv("N")+" &gt; 1/ε", why:"for ε = 0.1, "+iv("N")+" = 11 gives 1/√11 ≈ 0.3015 ≥ ε"},
         {t:"any "+iv("N")+" &gt; 1/√ε", why:"for ε = 0.1, "+iv("N")+" = 4 gives 1/√4 = 0.5 ≥ ε"},
-        {t:"no valid "+iv("N")+" for some ε", why:"every ε has a valid "+iv("N")+": any "+iv("N")+" &gt; 1/ε²"}], ans:0},
+        {t:"none exists, since for some ε no "+iv("N")+" is valid", why:"every ε has a valid "+iv("N")+": any "+iv("N")+" &gt; 1/ε²"}], ans:0},
       concl:[true,"the rule “any "+iv("N")+" &gt; 1/ε²” gives a valid "+iv("N")+" for every ε &gt; 0"],
       moral:"Dividing ε by 10 multiplies the least "+iv("N")+" by about 100. The convergence of 1/√"+iv("n")+" is slow, and the rule must be "+iv("N")+" &gt; 1/ε², not "+iv("N")+" &gt; 1/ε." },
 
@@ -302,7 +302,7 @@
       gen:{opts:[
         {t:"any "+iv("N")+" &gt; 1/ε", why:"if "+iv("n")+" ≥ "+iv("N")+" &gt; 1/ε, then |"+an+"| = 1/"+iv("n")+" ≤ 1/"+iv("N")+" &lt; ε"},
         {t:"any "+iv("N")+" &gt; ε", why:"for ε = 0.5, "+iv("N")+" = 1 gives |"+aN(1)+"| = 1 ≥ ε"},
-        {t:"no valid "+iv("N")+" for some ε, because the terms keep changing sign", why:"the sign does not matter, only the distance |"+an+" − 0| = 1/"+iv("n")+", and any "+iv("N")+" &gt; 1/ε works"}], ans:0},
+        {t:"none exists, because the terms keep changing sign", why:"the sign does not matter, only the distance |"+an+" − 0| = 1/"+iv("n")+", and any "+iv("N")+" &gt; 1/ε works"}], ans:0},
       concl:[true,"the rule “any "+iv("N")+" &gt; 1/ε” gives a valid "+iv("N")+" for every ε &gt; 0"],
       moral:"Convergence concerns only the distance |"+an+" − "+iv("L")+"|. The terms may change sign, and approach the limit from both sides, as here." },
 
@@ -317,7 +317,7 @@
         {t:"any "+iv("N")+" &gt; 1/ε", why:"for "+iv("n")+" ≥ "+iv("N")+" &gt; 1/ε, "+iv("n")+"/("+iv("n")+"² + 1) &lt; "+iv("n")+"/"+iv("n")+"² = 1/"+iv("n")+" ≤ 1/"+iv("N")+" &lt; ε"},
         {t:"any "+iv("N")+" &gt; 1/(2ε)", why:"for ε = 0.1, "+iv("N")+" = 6 gives 6/37 ≈ 0.1622 ≥ ε"},
         {t:"any "+iv("N")+" &gt; 1/√ε", why:"for ε = 0.1, "+iv("N")+" = 4 gives 4/17 ≈ 0.2353 ≥ ε"},
-        {t:"no valid "+iv("N")+" for some ε", why:"every ε has a valid "+iv("N")+": any "+iv("N")+" &gt; 1/ε"}], ans:0},
+        {t:"none exists, since for some ε no "+iv("N")+" is valid", why:"every ε has a valid "+iv("N")+": any "+iv("N")+" &gt; 1/ε"}], ans:0},
       concl:[true,"the rule “any "+iv("N")+" &gt; 1/ε” gives a valid "+iv("N")+" for every ε &gt; 0"],
       moral:"A crude bound is enough. The estimate "+iv("n")+"/("+iv("n")+"² + 1) &lt; 1/"+iv("n")+" gives the rule "+iv("N")+" &gt; 1/ε, which is not the least "+iv("N")+" but is always a valid one." },
 
@@ -330,7 +330,7 @@
       none:e=>"every odd "+iv("n")+" has |"+an+" − 1| = 2 ≥ ε = "+fmtQ(e)+", and odd "+iv("n")+" occur beyond every "+iv("N"),
       plot:{nMax:40, ylo:-1.4, yhi:1.4, yt:[-1,0,1]},
       gen:{opts:[
-        {t:"no valid "+iv("N")+" for ε = 1: every odd "+iv("n")+" has |"+an+" − 1| = 2", why:"odd "+iv("n")+" occur beyond every "+iv("N")+", and one ε without a valid "+iv("N")+" refutes convergence to 1"},
+        {t:"none exists, since for ε = 1 no "+iv("N")+" is valid: every odd "+iv("n")+" has |"+an+" − 1| = 2", why:"odd "+iv("n")+" occur beyond every "+iv("N")+", and one ε without a valid "+iv("N")+" refutes convergence to 1"},
         {t:"any "+iv("N")+" &gt; 1/ε", why:"for ε = 1, "+iv("N")+" = 2 fails at "+iv("n")+" = 3: |"+aN(3)+" − 1| = 2 ≥ ε"},
         {t:"any even "+iv("N"), why:"for ε = 1, "+iv("N")+" = 2 fails at "+iv("n")+" = 3, the next term: |"+aN(3)+" − 1| = 2 ≥ ε"}], ans:0},
       concl:[false,"for ε = 1 no "+iv("N")+" is valid, so "+an+" does not converge to 1"],
@@ -623,7 +623,7 @@
 
   const BANK = {E:BANK_E, C:BANK_C, M:BANK_M, S:BANK_S, W:BANK_W};
   const INSTR = {
-    E:"aₙ → L means: for every ε > 0 there is N ∈ ℕ with |aₙ − L| < ε for every n ≥ N. For each sample ε, enter such an N or say that none exists; choose a rule that works for every ε, or say that one fails; then decide. Sample values of ε can refute convergence, but they cannot establish it.",
+    E:"aₙ → L means: for every ε > 0 there is N ∈ ℕ with |aₙ − L| < ε for every n ≥ N. For each sample ε, enter such an N or say that none exists; choose a rule that gives a valid N for every ε, or say that no such rule exists; then decide. Sample values of ε can refute convergence, but they cannot establish it.",
     C:"Decide how each sequence behaves. aₙ → +∞ means: for every M there is N with aₙ > M for every n ≥ N; similarly for −∞. A sequence that neither converges nor diverges to ±∞ diverges in some other way.",
     M:"Increasing means aₙ₊₁ ≥ aₙ for every n, and decreasing means aₙ₊₁ ≤ aₙ for every n; eventually monotone means increasing or decreasing from some index on. The monotone convergence theorem says that a monotone, bounded sequence converges; it applies equally to a sequence that is monotone from some index on.",
     S:"A subsequence of (aₙ) is a sequence (aₙₖ) with natural numbers n₁ < n₂ < n₃ < ⋯. For each index rule nₖ, decide whether (aₙₖ) is a subsequence of (aₙ) and, if it is, where it goes. Then select every subsequential limit, and decide whether (aₙ) converges. Tap a rule to highlight its terms on the plot.",
@@ -738,7 +738,7 @@
          '<button class="chip none'+(st.none[i]?' on':'')+'" data-none="'+i+'">None exists</button></span></div>';
     });
     const order=it.gen.opts.map((_,j)=>j).sort((p,q)=>plain(it.gen.opts[p].t).localeCompare(plain(it.gen.opts[q].t)));
-    h+='<div class="qrow" data-row="gen"><span class="qname">For every ε &gt; 0: choose a rule that always gives a valid <i>N</i>, or say that one fails</span><span class="chips">'+order.map(j=>'<button class="chip'+(st.gen===j?' on':'')+'" data-gen="'+j+'">'+it.gen.opts[j].t+'</button>').join("")+'</span></div>';
+    h+='<div class="qrow" data-row="gen"><span class="qname">Choose a rule that gives a valid <i>N</i> for every ε &gt; 0, or say that no such rule exists</span><span class="chips">'+order.map(j=>'<button class="chip'+(st.gen===j?' on':'')+'" data-gen="'+j+'">'+it.gen.opts[j].t+'</button>').join("")+'</span></div>';
     h+='<div class="qrow" data-row="concl"><span class="qname">So '+an+' → '+it.L+'</span>'+tf("concl",st.concl)+'</div></div>';
     h+='<p class="gcap" style="text-align:left">Tap a row to show its ε-band on the plot.</p>';
     $("ex").innerHTML=h; drawPlotE();
@@ -881,7 +881,7 @@
         rows.push(j.ok ? {ok:true, head, text:"valid. "+cap(j.text)} : {ok:false, head, text:j.text+(it.exists[i] ? "; try a larger "+iv("N") : "; in fact no "+iv("N")+" is valid: "+noneText())}); }
     });
     { const g=it.gen, c=judged?judged.gen:g.ans, ok=c===g.ans, a=g.opts[g.ans];
-      rows.push({ok, head:'For every ε: '+a.t+'.', text: ok ? a.why : 'not “'+g.opts[c].t+'”: '+g.opts[c].why+'. '+cap(a.why)}); }
+      rows.push({ok, head:'A rule for every ε: '+a.t+'.', text: ok ? a.why : 'not “'+g.opts[c].t+'”: '+g.opts[c].why+'. '+cap(a.why)}); }
     { const ok=!judged||judged.concl===it.concl[0];
       rows.push({ok, head:an+(it.concl[0]?' → ':' ↛ ')+it.L+(ok?'':' (you said the opposite)')+'.', text:it.concl[1]}); }
     return rows;
