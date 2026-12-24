@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open and closed sets</title>
+<style>
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-400-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap;}
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap;}
+@font-face{font-family:'STIX Two Text';src:url('fonts/stix-two-text-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap;}
+
+  :root{
+    --violet:#5A1BA6; --terra:#A03A2C; --sage:#9CAF88; --cream:#FAF7F2;
+    --muted:#6b6358; --charcoal:#3a3a3a; --ink:#2a2a2a; --rule:#e5e0d8; --soft:#8a8276;
+    --serif:'STIX Two Text',Georgia,serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--cream); color:#221d16; font-family:var(--serif); line-height:1.5;}
+  .tool-head{border-bottom:2px solid #221d16; padding-bottom:14px; margin-bottom:18px;}
+  .eyebrow{font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:0.16em; text-transform:uppercase; color:#6b6358; margin-bottom:6px;}
+  .wrap{max-width:1080px; margin:0 auto; padding:28px 22px 40px;}
+  h1{color:var(--violet); font-size:26px; font-weight:600; margin:0 0 6px; letter-spacing:-0.01em;}
+  .sub{color:var(--muted); font-style:italic; font-size:14px; margin:0 0 8px; max-width:72ch;}
+
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--rule); border-radius:10px; overflow:hidden; margin:0 0 14px; background:#fff;}
+  .seg button{background:#fff; border:none; border-right:1px solid var(--rule); padding:9px 15px; font-family:var(--serif); font-size:14px; color:var(--muted); cursor:pointer; transition:background .12s,color .12s;}
+  .seg button:last-child{border-right:none;}
+  .seg button.active{background:var(--violet); color:#fff;}
+  .seg button:focus-visible{outline:2px solid var(--violet); outline-offset:-2px;}
+
+  .layout{display:grid; grid-template-columns:1.35fr 1fr; gap:26px; align-items:start;}
+  @media(max-width:860px){.layout{grid-template-columns:1fr;}}
+  .panel{background:#fff; border:1px solid var(--rule); border-radius:12px; padding:18px 18px 20px; min-width:0;}
+  .lbl{font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); margin:0 0 8px;}
+  .lbl i{text-transform:none;}
+  .instr{font-style:italic; color:var(--muted); font-size:13.5px; margin:0 0 14px;}
+  .divider{height:1px; background:var(--sage); opacity:.6; margin:14px 0;}
+
+  .constraint{font-size:14px; color:#3f4d33; background:rgba(156,175,136,.22); border-radius:8px; padding:7px 12px; margin:6px 0 12px;}
+  .constraint p{margin:0;}
+  .constraint b{font-weight:500;}
+
+  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center;}
+  .btn{background:none; border:1px solid var(--rule); color:var(--muted); padding:7px 14px; border-radius:8px; font-family:var(--mono); letter-spacing:.04em; font-size:11px; cursor:pointer;}
+  .btn:hover{border-color:var(--violet); color:var(--violet);}
+  .btn.primary{border-color:var(--violet); color:#fff; background:var(--violet); font-weight:500;}
+  .btn.primary:hover{background:#4a1690; color:#fff;}
+  .btn:disabled{opacity:.4; cursor:default;}
+  .nav{margin-left:auto; display:flex; gap:6px; align-items:center;}
+  .counter{font-family:var(--mono); font-size:11px; color:var(--soft); letter-spacing:.04em; padding:0 6px;}
+
+  .diagram{display:flex; justify-content:center;}
+  .diagram svg{width:100%; max-width:300px; height:auto; display:block;}
+  .diagram.small svg{max-width:250px;}
+  .gcap{font-size:13.5px; color:var(--muted); text-align:center; margin:6px 0 0;}
+  .gcap i{font-style:italic;}
+  .stmts{list-style:none; padding:0; margin:16px 0 0;}
+  .stmt{display:flex; align-items:center; gap:10px; padding:8px 6px; border-top:1px solid var(--rule); border-radius:4px;}
+  .stmt .let{font-family:var(--mono); font-size:11px; color:var(--soft); width:22px; flex:none;}
+  .stmt .fm{flex:1; font-size:16px; line-height:1.5; min-width:0;}
+  .stmt .fm i{font-style:italic;}
+  .stmt.right{background:rgba(156,175,136,.18);}
+  .stmt.wrong{background:rgba(160,58,44,.10);}
+  .tf{display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; flex:none;}
+  .tf button{font-family:var(--mono); font-size:11px; letter-spacing:.04em; padding:6px 11px; background:#fff; border:none; color:var(--muted); cursor:pointer;}
+  .tf button + button{border-left:1px solid var(--rule);}
+  .tf button.on{background:var(--violet); color:#fff;}
+  .tf button:focus-visible{outline:2px solid var(--violet); outline-offset:-2px;}
+
+  .build-row{display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:center; margin-top:4px;}
+  table.grid{border-collapse:separate; border-spacing:5px; margin:0;}
+  table.grid th{font-family:var(--mono); font-size:11px; font-weight:500; color:var(--soft); padding:0 4px;}
+  .cell{font-family:var(--serif); font-size:14px; min-width:58px; height:40px; background:#fff; border:1px solid var(--rule); border-radius:8px; color:var(--soft); cursor:pointer;}
+  .cell:hover{border-color:var(--violet);}
+  .cell.on{background:var(--violet); border-color:var(--violet); color:#fff;}
+  .cell.imp{border:1.5px dashed var(--violet); color:var(--violet); background:rgba(90,27,166,0.05);}
+  .cell.dis{display:inline-flex; align-items:center; justify-content:center; background:transparent; border-color:transparent; cursor:default; color:var(--rule);}
+  .cell:focus-visible{outline:2px solid var(--violet); outline-offset:2px;}
+  .cyc{max-width:250px; font-size:14px; color:var(--terra); padding:10px 12px; border-left:3px solid var(--terra); background:rgba(160,58,44,.07); border-radius:0 6px 6px 0;}
+
+  table.mat{border-collapse:separate; border-spacing:3px; margin:4px auto 0; font-family:var(--mono); font-size:14px;}
+  table.mat th{font-family:var(--serif); font-size:16px; font-weight:400; color:var(--ink); padding:2px 8px;}
+  table.mat th i{font-style:italic;}
+  table.mat td{width:38px; height:34px; text-align:center; border:1px solid var(--rule); border-radius:6px; color:var(--soft); background:#fff;}
+  table.mat td.one{color:var(--violet); background:rgba(90,27,166,0.10); border-color:rgba(90,27,166,0.35); font-weight:500;}
+  .rows{margin-top:14px; display:flex; flex-direction:column; gap:10px;}
+  .qrow{display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:8px; border-top:1px solid var(--rule);}
+  .qname{font-size:15px; min-width:150px;}
+  .qname i{font-style:italic;}
+  .chips{display:inline-flex; flex-wrap:wrap; gap:6px;}
+  .chip{font-family:var(--serif); font-size:15px; min-width:38px; height:34px; padding:0 10px; background:#fff; border:1px solid var(--rule); border-radius:8px; color:#221d16; cursor:pointer;}
+  .chip i{font-style:italic;}
+  .chip:hover{border-color:var(--violet);}
+  .chip.on{background:var(--violet); border-color:var(--violet); color:#fff;}
+  .chip.none{font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--muted);}
+  .chip.none.on{color:#fff;}
+  .chip:focus-visible{outline:2px solid var(--violet); outline-offset:2px;}
+  .empty-note{font-size:12.5px; color:var(--soft); font-style:italic;}
+
+  .verdict{font-size:15px; margin:0 0 10px;}
+  .verdict.ok{color:#2f3f24;}
+  .verdict.bad{color:var(--terra);}
+  .verdict.warn{color:var(--muted); font-style:italic;}
+  .hint{font-size:13.5px; color:var(--muted); font-style:italic; margin:0;}
+  .moral{font-size:14px; margin:12px 0 0; padding:8px 12px; background:rgba(156,175,136,.18); border-left:3px solid var(--sage); border-radius:0 6px 6px 0;}
+  .moral i{font-style:italic;}
+  .words{font-size:14px; color:var(--ink); margin:6px 0 0;}
+  .words i{font-style:italic;}
+  .notes{list-style:none; padding:0; margin:8px 0 0; font-size:14px;}
+  .notes li{padding:7px 0; border-top:1px solid var(--rule);}
+  .notes li b{font-weight:500; color:var(--terra); margin-right:4px;}
+  .notes li.ok b{color:#4a5a39;}
+  .notes i{font-style:italic;}
+  .score{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--soft);}
+  .score b{color:var(--violet); font-weight:500;}
+
+  .backlink-block{margin-top:44px; padding-top:16px; border-top:1px solid #e5e0d8;}
+  .backlink-block a{font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:#5A1BA6; text-decoration:none;}
+  .backlink-block a:hover{text-decoration:underline;}
+  .footer{margin-top:32px; padding-top:18px; border-top:2px solid #221d16; display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:#6b6358;}
+  .footer a{color:#5A1BA6; text-decoration:none;}
+  .footer a:hover{text-decoration:underline;}
+  .footer-axiom{font-family:var(--serif); font-style:italic; font-size:13px; color:#8a8276; letter-spacing:0;}
+  .ineq{font-size:19px; margin:2px 0 4px;} .ineq i{font-style:italic;}
+  .setnote{font-size:17px; color:var(--violet); margin:0 0 6px;}
+  .nline{width:100%; max-width:420px; height:auto; display:block;}
+  .pieces{display:flex; flex-direction:column; gap:8px; margin-top:8px; align-items:flex-start;}
+  .piece{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:4px 6px; border-radius:8px;}
+  .piece.bad{background:rgba(160,58,44,.10);}
+  .brk{font-family:var(--serif); font-size:22px; line-height:1; width:34px; height:36px; background:#fff; border:1px solid var(--rule); border-radius:8px; color:var(--violet); cursor:pointer;}
+  .brk:hover:not(:disabled){border-color:var(--violet);}
+  .brk:disabled{color:var(--soft); cursor:default; background:transparent;}
+  .piece select{font-family:var(--serif); font-size:16px; height:36px; padding:0 8px; border:1px solid var(--rule); border-radius:8px; background:#fff; color:#221d16;}
+  .comma{font-size:18px;}
+  .rm{font-family:var(--mono); font-size:15px; width:30px; height:30px; border:none; background:none; color:var(--soft); cursor:pointer; border-radius:6px;}
+  .rm:hover{color:var(--terra); background:rgba(160,58,44,.08);}
+  .qrow.right, .qstmt.right{background:rgba(156,175,136,.18);}
+  .qrow.wrong, .qstmt.wrong{background:rgba(160,58,44,.10);}
+  .qrow{border-radius:4px; padding:8px 6px 6px;}
+  .wit{display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .wit label{font-size:16px;} .wit i{font-style:italic;}
+  .wit input{font-family:var(--mono); font-size:14px; width:110px; height:34px; padding:0 8px; border:1px solid var(--rule); border-radius:8px; background:#fff; color:#221d16;}
+  .wit input:focus{outline:2px solid var(--violet); outline-offset:1px;}
+  .wit input:disabled{background:transparent; color:var(--soft);}
+  .qstmt{padding:10px 6px; border-top:1px solid var(--rule); border-radius:4px;}
+  .stext{font-size:15.5px; margin-bottom:8px;} .stext i{font-style:italic;}
+  .qcols{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .qlab{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--soft);}
+  .qname{min-width:0;}
+  .aval{font-size:15px; color:var(--violet);} .aval i{font-style:italic;}
+  .chip i{font-style:italic;}
+  .plotwrap svg.seqplot{width:100%; max-width:none; height:auto; display:block;}
+  .plotwrap{flex-direction:column; align-items:stretch; margin:4px 0 2px;}
+  .qrow.focus{box-shadow:inset 3px 0 0 var(--violet);}
+  .qrow[data-focus]{cursor:pointer;}
+  .prereq{font-size:13.5px; color:#3f4d33; background:rgba(156,175,136,.22); border-radius:8px; padding:7px 12px; margin:0 0 12px;}
+  .prereq b{font-weight:500;}
+  .planned{border:1.5px dashed var(--rule); border-radius:10px; padding:14px 16px; font-size:15px;}
+  .planned p{margin:0 0 8px;}
+  .sw{display:inline-block; width:9px; height:9px; border-radius:50%; vertical-align:middle; margin:0 2px 0 4px;}
+  .sw.in{background:#5A1BA6;} .sw.out{background:#A03A2C;}
+  .btn:disabled{opacity:.4; cursor:default;}
+  .ineq.bis{font-size:16px; line-height:1.6;}
+  ol.steps{list-style:none; padding:0; margin:10px 0 0; font-size:14.5px;}
+  ol.steps li{padding:4px 0; border-top:1px solid var(--rule);}
+  ol.steps .note{color:var(--soft); font-style:italic;}
+  .qrow[data-hl]{cursor:pointer;}
+  .vin{font-family:var(--mono); font-size:14px; height:34px; padding:0 8px; border:1px solid var(--rule); border-radius:8px; background:#fff; color:#221d16; width:150px;}
+  .vin.d1{width:100px;} .vin.d3{width:190px;} .vin.d4{width:220px;} .vin.surd{width:130px;}
+  .vin:focus{outline:2px solid var(--violet); outline-offset:1px;}
+  .vin:disabled{background:transparent; color:var(--soft);}
+  .wits{display:flex; flex-wrap:wrap; gap:8px; align-items:center; width:100%; padding-left:2px;}
+  .wits .wl{font-size:13.5px; color:var(--muted); font-style:italic;}
+  .wits label{font-size:15px;} .wits label i{font-style:italic;}
+  .fig svg.plane{width:100%; max-width:430px; height:auto; display:block; margin:0 auto;}
+  .fig{margin:4px 0 2px;}
+  .qname sub, .chip sub, .notes sub, .ineq sub, .instr sub{font-size:0.72em;}
+</style></head>
+<body>
+<div class="wrap">
+  <header class="tool-head">
+    <div class="eyebrow">Mathematics · Tool 08</div>
+    <h1>Open and closed sets</h1>
+    <p class="sub">Open sets, closed sets and their complements in ℝ and ℝ<sup>2</sup>, radii that fit, economic examples, and the sequential test for closed sets. Every point you give is tested exactly against the set, and some requested objects do not exist.</p>
+  </header>
+
+  <div class="seg" id="seg" role="tablist">
+    <button data-mode="C" class="active" role="tab">Open or closed?</button>
+    <button data-mode="R" role="tab">Find a radius</button>
+    <button data-mode="E" role="tab">Economic sets</button>
+    <button data-mode="Q" role="tab">Sequences</button>
+    <button data-mode="P" role="tab">True or false?</button>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <p class="instr" id="instr"></p>
+      <div id="ex"></div>
+      <div class="actions">
+        <button class="btn primary" id="check">Check</button>
+        <button class="btn" id="reveal">Show answer</button>
+        <button class="btn" id="clear">Clear</button>
+        <div class="nav">
+          <button class="btn" id="prev" aria-label="Previous exercise">&larr;</button>
+          <span class="counter" id="counter"></span>
+          <button class="btn" id="next" aria-label="Next exercise">&rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="lbl">Feedback</div>
+      <div id="fb"></div>
+      <div class="divider"></div>
+      <div class="score" id="score"></div>
+    </div>
+  </div>
+
+  <div class="backlink-block">
+    <a href="./">&larr; Back to Mathematics</a>
+  </div>
+  <div class="footer">
+    <div>Built with Claude &middot; Amit Goyal and Herv&eacute; Cr&egrave;s &middot; <a href="mailto:amit.goyal@nyu.edu">amit.goyal@nyu.edu</a></div>
+    <div class="footer-axiom">More is preferred to less.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =====================================================================
+     EXACT RATIONAL ARITHMETIC (shared with Tools 05 and 06)
+     A rational is [n, d] with BigInt n, d and d > 0, in lowest terms.
+     ===================================================================== */
+  const B=BigInt;
+  function gcd(a,b){ a=a<0n?-a:a; b=b<0n?-b:b; while(b){ [a,b]=[b,a%b]; } return a; }
+  function Q(n,d){ n=B(n); d=B(d===undefined?1:d); if(d<0n){ n=-n; d=-d; } const g=gcd(n,d)||1n; return [n/g,d/g]; }
+  const add=(x,y)=>Q(x[0]*y[1]+y[0]*x[1], x[1]*y[1]);
+  const sub=(x,y)=>Q(x[0]*y[1]-y[0]*x[1], x[1]*y[1]);
+  const mul=(x,y)=>Q(x[0]*y[0], x[1]*y[1]);
+  const div=(x,y)=>Q(x[0]*y[1], x[1]*y[0]);
+  const neg=x=>[-x[0],x[1]];
+  const absQ=x=>x[0]<0n?neg(x):x;
+  const cmp=(x,y)=>{ const l=x[0]*y[1], r=y[0]*x[1]; return l<r?-1:(l>r?1:0); };
+  const eq=(x,y)=>cmp(x,y)===0;
+  const sgn=x=>x[0]<0n?-1:(x[0]>0n?1:0);
+  const maxQ=(x,y)=>cmp(x,y)>=0?x:y;
+  const approx=x=>Number(x[0])/Number(x[1]);
+  const fmtN=x=>(x<0?"−":"")+String(Math.abs(x));
+  function parseQ(s){
+    s=String(s).trim().replace(/[−–]/g,"-").replace(/\s+/g,""); let m;
+    if((m=s.match(/^([-+]?)(\d+)\/(\d+)$/))){ if(/^0+$/.test(m[3])) return null; return Q((m[1]==="-"?-1n:1n)*B(m[2]),B(m[3])); }
+    if((m=s.match(/^([-+]?)(\d*)(?:\.(\d+))?$/))){ if(!m[2]&&!m[3]) return null; const fr=m[3]||""; return Q((m[1]==="-"?-1n:1n)*B((m[2]||"0")+fr), 10n**B(fr.length)); }
+    return null;
+  }
+  // Fractions, never decimals: −5/2, 3, 0.
+  const fmtF=x=>(x[0]<0n?"−":"")+(x[0]<0n?-x[0]:x[0])+(x[1]===1n?"":"/"+x[1]);
+  const dec4=v=>(v<0?"−":"")+Math.abs(v).toFixed(4).replace(/0+$/,"").replace(/\.$/,"");
+
+  /* ---------- vectors: arrays of rationals ---------- */
+  const V=(...a)=>a.map(t=>Array.isArray(t)?t:Q(t));
+  const vadd=(x,y)=>x.map((t,i)=>add(t,y[i]));
+  const vsub=(x,y)=>x.map((t,i)=>sub(t,y[i]));
+  const vscale=(t,x)=>x.map(u=>mul(t,u));
+  const veq=(x,y)=>x.length===y.length&&x.every((t,i)=>eq(t,y[i]));
+  const nsq=x=>x.reduce((s,t)=>add(s,mul(t,t)),Q(0));            // ‖x‖², exact
+  const vfmt=x=>"("+x.map(fmtF).join(", ")+")";
+  function parseVec(s,d){
+    s=String(s).trim().replace(/[−–]/g,"-").replace(/\s+/g,"");
+    if(!s) return null;
+    if(s[0]==="("&&s[s.length-1]===")") s=s.slice(1,-1);
+    const parts=s.split(/[,;]/); if(parts.length!==d) return null;
+    const v=parts.map(parseQ); return v.every(t=>t!==null)?v:null;
+  }
+
+  /* ---------- exact surds: the real number s·√q, with s ∈ {−1, 0, 1} and rational q ≥ 0 ---------- */
+  const fromQ=x=>({s:sgn(x), q:mul(x,x)});
+  const sroot=q=>({s:q[0]>0n?1:0, q});                               // √q for rational q ≥ 0
+  const seq=(a,b)=>a.s===b.s&&(a.s===0||eq(a.q,b.q));
+  const sapprox=a=>a.s*Math.sqrt(approx(a.q));
+  function fmtSurd(a){
+    if(a.s===0) return "0";
+    let m=a.q[0]*a.q[1], den=a.q[1], k=1n;                           // √(n/d) = √(n·d)/d
+    for(let f=2n;f*f<=m;f++) while(m%(f*f)===0n){ m/=f*f; k*=f; }
+    const g=gcd(k,den); k/=g; den/=g;
+    const body = m===1n ? String(k) : (k===1n?"":String(k))+"√"+m;
+    return (a.s<0?"−":"")+body+(den===1n?"":"/"+den);
+  }
+  // Products and quotients of numbers and square roots: 13, −3/2, 2√17, √3/300, 0.01/√3, sqrt(10), √(5/2).
+  function parseSurd(str){
+    let s=String(str).trim().replace(/[−–]/g,"-").replace(/sqrt/gi,"√").replace(/[×·]/g,"*").replace(/\s+/g,"");
+    if(!s) return null;
+    let i=0, sign=1;
+    if(s[0]==="-"||s[0]==="+"){ if(s[0]==="-") sign=-1; i=1; }
+    const num=()=>{ const m=s.slice(i).match(/^(\d+(?:\.\d+)?|\.\d+)/); if(!m) return null; i+=m[0].length; return parseQ(m[0]); };
+    const paren=()=>{ if(s[i]!=="(") return null; i++; const a=num(); if(!a) return null; let r=a;
+      if(s[i]==="/"){ i++; const b=num(); if(!b||b[0]===0n) return null; r=div(a,b); }
+      if(s[i]!==")") return null; i++; return r; };
+    const factor=()=>{
+      if(s[i]==="√"){ i++; const r = s[i]==="(" ? paren() : num(); if(!r||r[0]<0n) return null; return sroot(r); }
+      if(s[i]==="("){ const r=paren(); return r?fromQ(r):null; }
+      const r=num(); return r?fromQ(r):null;
+    };
+    let acc=factor(); if(!acc) return null;
+    while(i<s.length){
+      let op="*";
+      if(s[i]==="*"||s[i]==="/"){ op=s[i]; i++; }
+      else if(s[i]!=="√"&&s[i]!=="(") return null;
+      const f=factor(); if(!f) return null;
+      if(op==="*") acc={s:acc.s*f.s, q:mul(acc.q,f.q)};
+      else { if(f.s===0) return null; acc={s:acc.s*f.s, q:div(acc.q,f.q)}; }
+    }
+    return {s:acc.s*sign, q:acc.q};
+  }
+
+  /* ---------- notation ---------- */
+  const iv=x=>'<i>'+x+'</i>';
+  const sb=(x,k)=>iv(x)+"<sub>"+k+"</sub>";
+  const nrm=x=>"‖"+x+"‖";
+  const X=iv("x"), Y=iv("y"), Z=iv("z"), A_=iv("a"), nn=iv("n"), kk=iv("k"), jj=iv("j");
+  const xn=sb("x",iv("n"));
+  const ball=(r,c)=>iv("B")+"<sub>"+r+"</sub>("+c+")";
+  const R2="ℝ<sup>2</sup>", R3="ℝ<sup>3</sup>", R4="ℝ<sup>4</sup>";
+
+  /* =====================================================================
+     PLANE FIGURES
+     spec: {win:[x0,x1,y0,y1], step, lstep, free, shapes:[...]}
+     shapes: arrow {from,to,col,lab,dash}, pt {p,col,lab,off,hollow}, circ {c,r,col,dash,fill},
+             poly {pts,col,dash,fill}, seg {p,q,col,dash}, region {pts,fill}, terms {f,nMax,lim}
+     ===================================================================== */
+  const fx=v=>(Math.round(v*10)/10).toString();
+  // HTML label → SVG text content: <i> becomes an italic tspan, <sub>/<sup> shifted tspans.
+  const svgLab=s=>String(s).replace(/<i>/g,'<tspan font-style="italic">').replace(/<\/i>/g,'</tspan>')
+    .replace(/<sub>/g,'<tspan baseline-shift="sub" font-size="9">').replace(/<\/sub>/g,'</tspan>')
+    .replace(/<sup>/g,'<tspan baseline-shift="super" font-size="9">').replace(/<\/sup>/g,'</tspan>');
+  const COL={v:"#5A1BA6", t:"#A03A2C", s:"#9CAF88", st:"#2F6F8F", k:"#221d16", g:"#8a8276"};
+  function planeSVG(spec,extra){
+    const [x0,x1,y0,y1]=spec.win, pl=30, pr=14, pt=12, pb=26, Wmax=430, Hmax=400;
+    let sx=(Wmax-pl-pr)/(x1-x0), sy=sx;
+    if(spec.free){ sy=(300-pt-pb)/(y1-y0); }
+    else if(sy*(y1-y0)>Hmax-pt-pb){ sy=sx=(Hmax-pt-pb)/(y1-y0); }
+    const W=pl+pr+sx*(x1-x0), H=pt+pb+sy*(y1-y0);
+    const PX=x=>pl+(x-x0)*sx, PY=y=>pt+(y1-y)*sy;
+    const mono='font-family="IBM Plex Mono,monospace" font-size="10" fill="#8a8276"';
+    let g='<defs>'+Object.entries(COL).map(([k,c])=>'<marker id="ah'+k+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="'+c+'"/></marker>').join("")+'</defs>';
+    g+='<rect x="'+pl+'" y="'+pt+'" width="'+fx(W-pl-pr)+'" height="'+fx(H-pt-pb)+'" fill="#fffdf9" stroke="#e5e0d8"/>';
+    const stx=spec.step||1, sty=spec.stepy||stx, lsx=spec.lstep||stx*2, lsy=spec.lstepy||sty*2;
+    const ticks=(a,b,s)=>{ const out=[]; for(let v=Math.ceil(a/s-1e-9)*s; v<=b+1e-9; v+=s) out.push(Math.round(v*1e6)/1e6); return out; };
+    ticks(x0,x1,stx).forEach(v=>{ g+='<line x1="'+fx(PX(v))+'" x2="'+fx(PX(v))+'" y1="'+pt+'" y2="'+fx(H-pb)+'" stroke="#efe9df"/>'; });
+    ticks(y0,y1,sty).forEach(v=>{ g+='<line x1="'+pl+'" x2="'+fx(W-pr)+'" y1="'+fx(PY(v))+'" y2="'+fx(PY(v))+'" stroke="#efe9df"/>'; });
+    const lab=v=>(v<0?"−":"")+Math.abs(v);
+    ticks(x0,x1,lsx).forEach(v=>{ g+='<text x="'+fx(PX(v))+'" y="'+fx(H-pb+14)+'" text-anchor="middle" '+mono+'>'+lab(v)+'</text>'; });
+    ticks(y0,y1,lsy).forEach(v=>{ g+='<text x="'+(pl-5)+'" y="'+fx(PY(v)+3.5)+'" text-anchor="end" '+mono+'>'+lab(v)+'</text>'; });
+    if(x0<=0&&0<=x1) g+='<line x1="'+fx(PX(0))+'" x2="'+fx(PX(0))+'" y1="'+pt+'" y2="'+fx(H-pb)+'" stroke="#221d16" stroke-width="1"/>';
+    if(y0<=0&&0<=y1) g+='<line x1="'+pl+'" x2="'+fx(W-pr)+'" y1="'+fx(PY(0))+'" y2="'+fx(PY(0))+'" stroke="#221d16" stroke-width="1"/>';
+    const serif='font-family="STIX Two Text,Georgia,serif" font-size="13"';
+    const label=(x,y,s,col,off)=>{ const o=off||[6,-6]; return '<text x="'+fx(PX(x)+o[0])+'" y="'+fx(PY(y)+o[1])+'" '+serif+' fill="'+(col||"#221d16")+'" text-anchor="'+(o[2]||"start")+'" paint-order="stroke" stroke="#fffdf9" stroke-width="3">'+svgLab(s)+'</text>'; };
+    const dash=d=>d?' stroke-dasharray="'+(d===true?"5 4":d)+'"':'';
+    let late='';
+    const shapes=(spec.shapes||[]).concat(extra||[]);
+    shapes.forEach(sh=>{
+      const c=COL[sh.col||"v"]||sh.col;
+      if(sh.t==="region"){ g+='<polygon points="'+sh.pts.map(p=>fx(PX(p[0]))+","+fx(PY(p[1]))).join(" ")+'" fill="'+(sh.fill||"rgba(90,27,166,0.10)")+'" stroke="none"/>'; }
+      else if(sh.t==="circ"){ g+='<ellipse cx="'+fx(PX(sh.c[0]))+'" cy="'+fx(PY(sh.c[1]))+'" rx="'+fx(sh.r*sx)+'" ry="'+fx(sh.r*sy)+'" fill="'+(sh.fill||"none")+'" stroke="'+c+'" stroke-width="1.5"'+dash(sh.dash)+'/>';
+        if(sh.lab) late+=label(sh.lp[0],sh.lp[1],sh.lab,c,sh.off); }
+      else if(sh.t==="poly"){ g+='<polygon points="'+sh.pts.map(p=>fx(PX(p[0]))+","+fx(PY(p[1]))).join(" ")+'" fill="'+(sh.fill||"none")+'" stroke="'+c+'" stroke-width="1.5"'+dash(sh.dash)+'/>';
+        if(sh.lab) late+=label(sh.lp[0],sh.lp[1],sh.lab,c,sh.off); }
+      else if(sh.t==="path"){ g+='<polyline points="'+sh.pts.map(p=>fx(PX(p[0]))+","+fx(PY(p[1]))).join(" ")+'" fill="none" stroke="'+c+'" stroke-width="'+(sh.w||1.8)+'"'+dash(sh.dash)+'/>'; }
+      else if(sh.t==="seg"){ g+='<line x1="'+fx(PX(sh.p[0]))+'" y1="'+fx(PY(sh.p[1]))+'" x2="'+fx(PX(sh.q[0]))+'" y2="'+fx(PY(sh.q[1]))+'" stroke="'+c+'" stroke-width="'+(sh.w||1.4)+'"'+dash(sh.dash)+'/>'; }
+      else if(sh.t==="arrow"){ const f=sh.from||[0,0];
+        g+='<line x1="'+fx(PX(f[0]))+'" y1="'+fx(PY(f[1]))+'" x2="'+fx(PX(sh.to[0]))+'" y2="'+fx(PY(sh.to[1]))+'" stroke="'+c+'" stroke-width="1.8"'+dash(sh.dash)+' marker-end="url(#ah'+(sh.col||"v")+')"/>';
+        if(sh.lab) late+=label(sh.to[0],sh.to[1],sh.lab,c,sh.off); }
+      else if(sh.t==="pt"){ late+='<circle cx="'+fx(PX(sh.p[0]))+'" cy="'+fx(PY(sh.p[1]))+'" r="'+(sh.r||3.4)+'" fill="'+(sh.hollow?"#fffdf9":c)+'" stroke="'+c+'" stroke-width="1.5"/>';
+        if(sh.lab) late+=label(sh.p[0],sh.p[1],sh.lab,c,sh.off); }
+      else if(sh.t==="terms"){
+        for(let n=sh.nMax;n>=1;n--){ const p=sh.f(n); if(!(p[0]>=x0&&p[0]<=x1&&p[1]>=y0&&p[1]<=y1)) continue;
+          const u=(n-1)/Math.max(1,sh.nMax-1), col='rgb('+Math.round(176-86*u)+','+Math.round(168-141*u)+','+Math.round(158+8*u)+')';
+          g+='<circle cx="'+fx(PX(p[0]))+'" cy="'+fx(PY(p[1]))+'" r="'+(sh.r||2.6)+'" fill="'+col+'"/>'; }
+        (sh.labs||[]).forEach(n=>{ const p=sh.f(n); late+=label(p[0],p[1],sb("x",n),"#6b6358",[6,-5]); });
+        if(sh.lim) late+='<circle cx="'+fx(PX(sh.lim[0]))+'" cy="'+fx(PY(sh.lim[1]))+'" r="4.5" fill="none" stroke="#A03A2C" stroke-width="1.6"/>';
+      }
+    });
+    g+=late;
+    if(spec.ax!==false){
+      g+='<text x="'+fx(W-pr-2)+'" y="'+fx(H-pb-5)+'" text-anchor="end" '+serif+' font-style="italic" fill="#6b6358">x<tspan baseline-shift="sub" font-size="9">1</tspan></text>';
+      g+='<text x="'+(pl+5)+'" y="'+(pt+13)+'" '+serif+' font-style="italic" fill="#6b6358">x<tspan baseline-shift="sub" font-size="9">2</tspan></text>'; }
+    return '<svg xmlns="http://www.w3.org/2000/svg" class="plane" viewBox="0 0 '+fx(W)+' '+fx(H)+'" role="img" aria-label="'+(spec.aria||"Figure in the plane")+'">'+g+'</svg>';
+  }
+
+  /* =====================================================================
+     NUMBER LINES
+     spec: {x0, x1, ticks:[...], rows:[{lab, pieces:[{a,b,lc,rc}], pts:[{x,filled}]}]}
+     a = -Infinity or b = Infinity runs to the edge with an arrow; lc/rc: endpoint included.
+     ===================================================================== */
+  function lineSVG(spec){
+    const W=430, pl=40, pr=16, rowH=40, top=14, H=top+rowH*spec.rows.length+18;
+    const PX=x=>pl+(x-spec.x0)/(spec.x1-spec.x0)*(W-pl-pr);
+    const mono='font-family="IBM Plex Mono,monospace" font-size="10" fill="#8a8276"';
+    const serif='font-family="STIX Two Text,Georgia,serif" font-size="14"';
+    let g='';
+    spec.rows.forEach((row,k)=>{
+      const y=top+rowH*k+16;
+      g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="#c9c1b4" stroke-width="1"/>';
+      (spec.ticks||[]).forEach(t=>{ g+='<line x1="'+fx(PX(t))+'" x2="'+fx(PX(t))+'" y1="'+(y-3)+'" y2="'+(y+3)+'" stroke="#c9c1b4"/><text x="'+fx(PX(t))+'" y="'+(y+15)+'" text-anchor="middle" '+mono+'>'+(t<0?"−":"")+Math.abs(t)+'</text>'; });
+      g+='<text x="'+(pl-10)+'" y="'+(y+5)+'" text-anchor="end" '+serif+' font-style="italic" fill="#221d16">'+svgLab(row.lab)+'</text>';
+      (row.pieces||[]).forEach(pc=>{
+        const xa=isFinite(pc.a)?PX(pc.a):pl, xb=isFinite(pc.b)?PX(pc.b):W-pr;
+        g+='<line x1="'+fx(xa)+'" x2="'+fx(xb)+'" y1="'+y+'" y2="'+y+'" stroke="#5A1BA6" stroke-width="4" stroke-linecap="butt"/>';
+        if(!isFinite(pc.a)) g+='<path d="M'+fx(xa)+','+y+' l8,-5 v10 z" fill="#5A1BA6"/>';
+        else g+='<circle cx="'+fx(xa)+'" cy="'+y+'" r="4.6" fill="'+(pc.lc?'#5A1BA6':'#fffdf9')+'" stroke="#5A1BA6" stroke-width="1.8"/>';
+        if(!isFinite(pc.b)) g+='<path d="M'+fx(xb)+','+y+' l-8,-5 v10 z" fill="#5A1BA6"/>';
+        else g+='<circle cx="'+fx(xb)+'" cy="'+y+'" r="4.6" fill="'+(pc.rc?'#5A1BA6':'#fffdf9')+'" stroke="#5A1BA6" stroke-width="1.8"/>';
+      });
+      (row.pts||[]).forEach(p=>{ g+='<circle cx="'+fx(PX(p.x))+'" cy="'+y+'" r="'+(p.r||3.2)+'" fill="'+(p.filled===false?'#fffdf9':'#5A1BA6')+'" stroke="#5A1BA6" stroke-width="1.4"/>'; });
+    });
+    return '<svg xmlns="http://www.w3.org/2000/svg" class="plane" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(spec.aria||"Number line")+'">'+g+'</svg>';
+  }
+
+  /* =====================================================================
+     ROW CONSTRUCTORS
+     tf, mcq, multi, vec, num as in Tool 07, plus
+     ow  {q, kind: open|closed, set, ans, why, ref}: true/false; "false" asks for a witness point
+     rad {q, valid(r), bad(r), best, inSet, notWhy, rev}: a radius r > 0 with B_r(a) ⊆ A
+     A set: {nm, dim, inA(p), inInt(p), inCl(p)}, all exact on rational points p.
+     ===================================================================== */
+  const tfRow=(q,ans,why)=>({k:"tf",q,ans,why});
+  const mcq=(q,opts,ans,o)=>Object.assign({k:"mcq",q,opts,ans,keep:true},o||{});
+  const multi=(q,opts,ans,why)=>({k:"multi",q,opts,ans,why,keep:true});
+  const SET=(nm,dim,inA,inInt,inCl)=>({nm,dim,inA,inInt,inCl});
+  const ow=(set,kind,ans,why,ref)=>({k:"ow",q:set.nm+" is "+kind,kind,set,ans,why,ref:ref?V(...ref):null});
+  const rad=o=>Object.assign({k:"rad"},o);
+  const ge=(x,y)=>cmp(x,y)>=0, gt=(x,y)=>cmp(x,y)>0, le=(x,y)=>cmp(x,y)<=0, lt=(x,y)=>cmp(x,y)<0;
+  const Z0=Q(0), ONE=Q(1);
+  const isZero=p=>p.every(t=>t[0]===0n);
+  const recip=x=>x[0]===1n;                          // x = 1/n for some n ∈ ℕ (x in lowest terms, x > 0)
+  const AA=iv("A"), BB=iv("B"), CC=iv("C"), DD=iv("D");
+  const x1=sb("x",1), x2=sb("x",2), a1=sb("a",1), a2=sb("a",2);
+  const cpl=s=>s+"<sup>c</sup>";
+  const minQ=(x,y)=>cmp(x,y)<=0?x:y;
+
+  /* =====================================================================
+     MODE C: OPEN OR CLOSED?
+     ===================================================================== */
+  const C1A=SET(AA,1,p=>ge(p[0],Q(-1))&&lt(p[0],Q(4)), p=>gt(p[0],Q(-1))&&lt(p[0],Q(4)), p=>ge(p[0],Q(-1))&&le(p[0],Q(4)));
+  const C1B=SET(BB,1,p=>le(p[0],Q(2)), p=>lt(p[0],Q(2)), p=>le(p[0],Q(2)));
+  const inv=p=>gt(p[0],Z0)&&recip(p[0]);
+  const C2A=SET(AA,1,inv, ()=>false, p=>inv(p)||p[0][0]===0n);
+  const C2B=SET(BB,1,p=>inv(p)||p[0][0]===0n, ()=>false, p=>inv(p)||p[0][0]===0n);
+  const C3A=SET(AA,2,p=>le(nsq(p),Q(4)), p=>lt(nsq(p),Q(4)), p=>le(nsq(p),Q(4)));
+  const C3B=SET(BB,2,p=>gt(p[0],Z0)&&le(p[0],ONE), p=>gt(p[0],Z0)&&lt(p[0],ONE), p=>ge(p[0],Z0)&&le(p[0],ONE));
+  const C4A=SET(AA,2,p=>gt(p[1],mul(p[0],p[0])), p=>gt(p[1],mul(p[0],p[0])), p=>ge(p[1],mul(p[0],p[0])));
+  const C4B=SET(BB,2,p=>eq(p[0],p[1]), ()=>false, p=>eq(p[0],p[1]));
+  const C5A=SET(AA,2,p=>!isZero(p), p=>!isZero(p), ()=>true);
+  const C5B=SET(BB,2,()=>false, ()=>false, ()=>false);
+  const parab=[]; for(let i=0;i<=40;i++){ const t=-2.2+4.4*i/40; parab.push([t,t*t]); }
+  const BANK_C = [
+    { seq:AA+" = [−1, 4) &ensp;and&ensp; "+BB+" = (−∞, 2] &ensp;in ℝ",
+      line:{x0:-3,x1:6,ticks:[-2,-1,0,1,2,3,4,5],rows:[{lab:AA,pieces:[{a:-1,b:4,lc:true,rc:false}]},{lab:BB,pieces:[{a:-Infinity,b:2,rc:true}]}]},
+      rows:[
+        ow(C1A,"open",false,"−1 ∈ "+AA+", but every ball (−1 − "+iv("r")+", −1 + "+iv("r")+") contains points below −1, which are not in "+AA,[-1]),
+        ow(C1A,"closed",false,"4 ∉ "+AA+", but every ball around 4 contains points of "+AA+" just below 4, so "+cpl(AA)+" is not open at 4",[4]),
+        ow(C1B,"open",false,"2 ∈ "+BB+", but every ball around 2 contains points just above 2, which are not in "+BB,[2]),
+        ow(C1B,"closed",true,cpl(BB)+" = (2, +∞) is open: around "+iv("x")+" &gt; 2, the ball of radius "+iv("x")+" − 2 stays above 2")],
+      moral:"Endpoints decide. An included endpoint stops a set in ℝ from being open; an excluded finite endpoint stops it from being closed. [−1, 4) has one of each, so it is neither." },
+
+    { seq:AA+" = {1/"+iv("n")+" : "+iv("n")+" ∈ ℕ} &ensp;and&ensp; "+BB+" = "+AA+" ∪ {0} &ensp;in ℝ",
+      line:{x0:-0.15,x1:1.15,ticks:[0,0.5,1],rows:[{lab:AA,pts:Array.from({length:30},(_,i)=>({x:1/(i+1),r:2.6}))},{lab:BB,pts:Array.from({length:30},(_,i)=>({x:1/(i+1),r:2.6})).concat([{x:0,r:3}])}]},
+      note:"The plot shows 1/"+iv("n")+" for "+iv("n")+" ≤ 30; the points crowd towards 0.",
+      rows:[
+        ow(C2A,"open",false,"1 ∈ "+AA+", but every ball around 1 contains numbers such as 1 + "+iv("r")+"/2 that are not of the form 1/"+iv("n")+". The same holds at every point of "+AA,[1]),
+        ow(C2A,"closed",false,"0 ∉ "+AA+", but every ball (−"+iv("r")+", "+iv("r")+") contains 1/"+iv("n")+" for every "+iv("n")+" &gt; 1/"+iv("r"),[0]),
+        ow(C2B,"open",false,"0 ∈ "+BB+", but every ball around 0 contains negative numbers, which are not in "+BB,[0]),
+        ow(C2B,"closed",true,"a point "+iv("x")+" ∉ "+BB+" has a ball that misses "+BB+": for "+iv("x")+" &lt; 0 or "+iv("x")+" &gt; 1, the distance to [0, 1]; for "+iv("x")+" between 1/("+iv("n")+" + 1) and 1/"+iv("n")+", the distance to the nearer of the two")],
+      moral:"The sequence 1/"+iv("n")+" lies in "+AA+" and converges to 0, which is not in "+AA+". Adding the single point 0 makes the set closed." },
+
+    { seq:AA+" = {"+X+" ∈ "+R2+" : "+nrm(X)+" ≤ 2} &ensp;and&ensp; "+BB+" = {"+X+" ∈ "+R2+" : 0 &lt; "+x1+" ≤ 1}",
+      fig:{win:[-2.6,2.6,-2.6,2.6], step:0.5, lstep:1, shapes:[
+        {t:"circ",c:[0,0],r:2,col:"v",fill:"rgba(90,27,166,0.10)"},
+        {t:"region",pts:[[0,-2.6],[1,-2.6],[1,2.6],[0,2.6]],fill:"rgba(160,58,44,0.12)"},
+        {t:"seg",p:[0,-2.6],q:[0,2.6],col:"t",dash:"4 3",w:2},{t:"seg",p:[1,-2.6],q:[1,2.6],col:"t",w:2},
+        {t:"pt",p:[-1.45,1.75],col:"v",r:0.01,lab:AA,off:[-4,-2,"end"]},{t:"pt",p:[0.5,-2.35],col:"t",r:0.01,lab:BB,off:[0,4,"middle"]}]},
+      note:"Solid boundaries belong to the set; dashed ones do not. The strip "+BB+" (terracotta) extends without end upwards and downwards.",
+      rows:[
+        ow(C3A,"open",false,"(2, 0) ∈ "+AA+", but every ball around it contains (2 + "+iv("r")+"/2, 0), which is not in "+AA,[2,0]),
+        ow(C3A,"closed",true,cpl(AA)+" = {"+X+" : "+nrm(X)+" &gt; 2} is open: around "+Y+" with "+nrm(Y)+" &gt; 2, the ball of radius "+nrm(Y)+" − 2 stays outside "+AA+", by the triangle inequality"),
+        ow(C3B,"open",false,"(1, 0) ∈ "+BB+", but every ball around it contains (1 + "+iv("r")+"/2, 0), which is not in "+BB,[1,0]),
+        ow(C3B,"closed",false,"(0, 0) ∉ "+BB+", but every ball around it contains ("+iv("r")+"/2, 0) once "+iv("r")+" ≤ 2, and that point is in "+BB,[0,0])],
+      moral:"The closed disk contains its boundary circle, so it is closed and not open. The strip contains one of its two boundary lines and misses the other, so it is neither." },
+
+    { seq:AA+" = {"+X+" ∈ "+R2+" : "+x2+" &gt; "+x1+"²} &ensp;and&ensp; "+BB+" = {"+X+" ∈ "+R2+" : "+x1+" = "+x2+"}",
+      fig:{win:[-2.2,2.2,-1.6,3.4], step:0.5, lstep:1, shapes:[
+        {t:"region",pts:parab.filter(p=>p[1]<=3.4).concat([[1.84,3.4],[-1.84,3.4]]),fill:"rgba(90,27,166,0.10)"},
+        {t:"path",pts:parab.filter(p=>p[1]<=3.4),col:"v",dash:"4 3"},
+        {t:"seg",p:[-1.6,-1.6],q:[2.2,2.2],col:"t",w:2},
+        {t:"pt",p:[-0.9,2.6],col:"v",r:0.01,lab:AA},{t:"pt",p:[1.6,1.6],col:"t",r:0.01,lab:BB,off:[8,6]}]},
+      note:"Shaded: "+AA+", above the dashed parabola "+x2+" = "+x1+"², which is not part of it. Solid: the line "+BB+".",
+      rows:[
+        ow(C4A,"open",true,"around "+A_+" with δ = "+a2+" − "+a1+"² &gt; 0, the ball of radius "+iv("r")+" = min{1, δ/(2|"+a1+"| + 2)} lies in "+AA+": for "+X+" in it, "+x2+" &gt; "+a2+" − "+iv("r")+" and "+x1+"² &lt; "+a1+"² + "+iv("r")+"(2|"+a1+"| + 1), so "+x2+" − "+x1+"² &gt; δ − "+iv("r")+"(2|"+a1+"| + 2) ≥ 0"),
+        ow(C4A,"closed",false,"(0, 0) ∉ "+AA+", but every ball around it contains (0, "+iv("r")+"/2) ∈ "+AA,[0,0]),
+        ow(C4B,"open",false,"(0, 0) ∈ "+BB+", but every ball around it contains ("+iv("r")+"/2, 0) ∉ "+BB,[0,0]),
+        ow(C4B,"closed",true,cpl(BB)+" = {"+x1+" ≠ "+x2+"} is open: around "+Y+" with "+sb("y",1)+" ≠ "+sb("y",2)+", take "+iv("r")+" = |"+sb("y",1)+" − "+sb("y",2)+"|/2. If "+nrm(X+" − "+Y)+" &lt; "+iv("r")+", then |("+x1+" − "+x2+") − ("+sb("y",1)+" − "+sb("y",2)+")| &lt; 2"+iv("r")+" = |"+sb("y",1)+" − "+sb("y",2)+"|, so "+x1+" ≠ "+x2)],
+      moral:"A strict inequality between continuous expressions gives an open set, and an equation gives a closed one; the next chapter makes this precise. Here the radius is found by hand." },
+
+    { seq:AA+" = "+R2+" ∖ {(0, 0)} &ensp;and&ensp; "+BB+" = ∅",
+      fig:{win:[-2,2,-2,2], step:0.5, lstep:1, shapes:[
+        {t:"region",pts:[[-2,-2],[2,-2],[2,2],[-2,2]],fill:"rgba(90,27,166,0.10)"},
+        {t:"pt",p:[0,0],col:"v",hollow:true,r:4.5,lab:"(0, 0) ∉ "+AA,off:[8,-8]}]},
+      note:"Shaded: "+AA+", the whole plane except the origin.",
+      rows:[
+        ow(C5A,"open",true,"around "+A_+" ≠ (0, 0), the ball of radius "+nrm(A_)+" misses the origin"),
+        ow(C5A,"closed",false,"(0, 0) ∉ "+AA+", but every ball around (0, 0) contains points of "+AA,[0,0]),
+        ow(C5B,"open",true,"∅ has no point at which the condition could fail"),
+        ow(C5B,"closed",true,cpl("∅")+" = "+R2+", which is open")],
+      moral:"Open and closed are not opposites. Removing one point from the plane gives an open set that is not closed, and ∅ and "+R2+" are both open and closed." }
+  ];
+
+  /* =====================================================================
+     MODE R: FIND A RADIUS
+     ===================================================================== */
+  const ballIn5=a=>{ const s2=nsq(a); return r=>{ const t=sub(Q(5),r); return ge(t,Z0)&&le(s2,mul(t,t)); }; };
+  const BANK_R = [
+    { seq:AA+" = (0, 1) &ensp;in ℝ",
+      line:{x0:-0.3,x1:1.3,ticks:[0,0.5,1],rows:[{lab:AA,pieces:[{a:0,b:1,lc:false,rc:false}]}]},
+      rows:[
+        ...[[Q(1,2),"1/2"],[Q(1,10),"1/10"],[Q(9,10),"9/10"]].map(([a,s])=>rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),s)+" ⊆ "+AA, inSet:true,
+          best:fmtF(minQ(a,sub(ONE,a))), rev:fmtF(minQ(a,sub(ONE,a))), valid:r=>le(r,a)&&le(r,sub(ONE,a)),
+          bad:r=> gt(r,a) ? "the ball contains 0, at distance "+s+" &lt; "+iv("r")+" from "+s+", and 0 ∉ "+AA : "the ball contains 1, at distance "+fmtF(sub(ONE,a))+" &lt; "+iv("r")+" from "+s+", and 1 ∉ "+AA})),
+        multi("Every rule that gives, for each "+A_+" ∈ "+AA+", a radius "+iv("r")+" &gt; 0 with "+ball(iv("r"),A_)+" ⊆ "+AA,
+          [iv("r")+" = ½ min{"+A_+", 1 − "+A_+"}", iv("r")+" = "+A_+"/2", iv("r")+" = min{"+A_+", 1 − "+A_+"}", iv("r")+" = 1/10", iv("r")+" = 1 − "+A_],[0,2],
+          ["then "+A_+" − "+iv("r")+" &gt; 0 and "+A_+" + "+iv("r")+" &lt; 1", "for "+A_+" = 9/10 it gives "+iv("r")+" = 9/20, and the ball then contains 1", "then "+A_+" − "+iv("r")+" ≥ 0 and "+A_+" + "+iv("r")+" ≤ 1, and the open ball excludes both endpoints", "one fixed radius fails near the ends: for "+A_+" = 1/20, the ball contains 0", "for "+A_+" = 1/10 it gives "+iv("r")+" = 9/10, and the ball then contains 0"]),
+        tfRow(AA+" is open",true,"the rule "+iv("r")+" = ½ min{"+A_+", 1 − "+A_+"} gives a ball inside "+AA+" around every point")],
+      moral:"The radius depends on the point: it must shrink as "+A_+" approaches an endpoint. No single radius works for every point of (0, 1)." },
+
+    { seq:AA+" = "+ball("5","(0, 0)")+" = {"+X+" ∈ "+R2+" : "+nrm(X)+" &lt; 5}",
+      fig:{win:[-5.6,5.6,-5.6,5.6], step:1, lstep:2, shapes:[
+        {t:"circ",c:[0,0],r:5,col:"v",dash:true,fill:"rgba(90,27,166,0.08)"},
+        {t:"pt",p:[3,0],col:"t",lab:"(3, 0)"},{t:"pt",p:[0,-4],col:"t",lab:"(0, −4)"},{t:"pt",p:[1,2],col:"t",lab:"(1, 2)"}]},
+      rows:[
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"(3, 0)")+" ⊆ "+AA, inSet:true, best:"2", rev:"2", valid:ballIn5(V(3,0)), bad:()=>"the ball reaches past the circle of radius 5: it contains (5, 0), at distance 2 &lt; "+iv("r")+" from (3, 0)"}),
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"(0, −4)")+" ⊆ "+AA, inSet:true, best:"1", rev:"1", valid:ballIn5(V(0,-4)), bad:()=>"the ball contains (0, −5), at distance 1 &lt; "+iv("r")+" from (0, −4)"}),
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"(1, 2)")+" ⊆ "+AA, inSet:true, best:"5 − √5 ≈ 2.7639", rev:"2.7", valid:ballIn5(V(1,2)),
+          bad:()=>iv("r")+" exceeds 5 − "+nrm("(1, 2)")+" = 5 − √5 ≈ 2.7639: the ball contains points on the ray from (0, 0) through (1, 2) at distance 5 or more from the origin"}),
+        multi("Every rule that gives, for each "+A_+" ∈ "+AA+", a radius "+iv("r")+" &gt; 0 with "+ball(iv("r"),A_)+" ⊆ "+AA,
+          [iv("r")+" = 1", iv("r")+" = 5 − "+nrm(A_), iv("r")+" = 5 − |"+a1+"|", iv("r")+" = (5 − "+nrm(A_)+")/2"],[1,3],
+          ["for "+A_+" = (0, 9/2) the ball contains (0, 5)", "by the triangle inequality, "+nrm(Y+" − "+A_)+" &lt; "+iv("r")+" gives "+nrm(Y)+" &lt; "+nrm(A_)+" + "+iv("r")+" = 5", "for "+A_+" = (0, 4) it gives "+iv("r")+" = 5, and the ball contains (0, 5)", "it is half of a radius that works, and a smaller radius always works"])],
+      moral:"Every open ball is an open set: around a point of "+ball("5","0")+", the room left is 5 − "+nrm(A_)+", and the triangle inequality shows that a ball of that radius fits." },
+
+    { seq:AA+" = "+cpl("[0, 1]")+" = (−∞, 0) ∪ (1, +∞) &ensp;in ℝ",
+      line:{x0:-1.5,x1:3.5,ticks:[-1,0,1,2,3],rows:[{lab:AA,pieces:[{a:-Infinity,b:0,rc:false},{a:1,b:Infinity,lc:false}]}]},
+      rows:[
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"3")+" ⊆ "+AA, inSet:true, best:"2", rev:"2", valid:r=>le(r,Q(2)), bad:()=>"the ball contains 1, at distance 2 &lt; "+iv("r")+" from 3, and 1 ∉ "+AA}),
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"−1/2")+" ⊆ "+AA, inSet:true, best:"1/2", rev:"1/2", valid:r=>le(r,Q(1,2)), bad:()=>"the ball contains 0, at distance 1/2 &lt; "+iv("r")+" from −1/2, and 0 ∉ "+AA}),
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"1")+" ⊆ "+AA, inSet:false, notWhy:"1 ∉ "+AA+", and every ball "+ball(iv("r"),"1")+" contains its centre 1"}),
+        multi("Every rule that gives, for each "+X+" ∈ "+AA+", a radius "+iv("r")+" &gt; 0 with "+ball(iv("r"),X)+" ⊆ "+AA,
+          [iv("r")+" = |"+X+"|/2", iv("r")+" = the distance from "+X+" to [0, 1]", iv("r")+" = |"+X+" − 1|", iv("r")+" = half the distance from "+X+" to [0, 1]"],[1,3],
+          ["for "+X+" = 6/5 it gives "+iv("r")+" = 3/5, and the ball contains 1", "it is "+X+" − 1 for "+X+" &gt; 1 and −"+X+" for "+X+" &lt; 0, so the ball stops just short of [0, 1]", "for "+X+" = −1/2 it gives "+iv("r")+" = 3/2, and the ball contains 0", "it is half of a radius that works"]),
+        tfRow("[0, 1] is closed",true,"its complement "+AA+" is open, as the rule “the distance to [0, 1]” shows")],
+      moral:"To show that a set is closed, show that its complement is open: find a ball around each point outside the set that stays outside it." },
+
+    { seq:AA+" = "+R2+" ∖ {(0, 0)}",
+      fig:{win:[-1.5,5.5,-1.5,5.5], step:1, lstep:1, shapes:[
+        {t:"circ",c:[3,4],r:5,col:"v",dash:true},
+        {t:"pt",p:[0,0],col:"t",hollow:true,r:4.5,lab:"(0, 0)",off:[8,14]},{t:"pt",p:[3,4],col:"v",lab:"(3, 4)"},{t:"pt",p:[0.5,0],col:"v",lab:"(1/2, 0)",off:[6,-8]}]},
+      note:"Dashed: the boundary of "+ball("5","(3, 4)")+", which passes through the origin.",
+      rows:[
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"(3, 4)")+" ⊆ "+AA, inSet:true, best:"5", rev:"5", valid:r=>le(mul(r,r),Q(25)), bad:()=>"the ball contains (0, 0), at distance 5 &lt; "+iv("r")+" from (3, 4)"}),
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"(1/2, 0)")+" ⊆ "+AA, inSet:true, best:"1/2", rev:"1/2", valid:r=>le(mul(r,r),Q(1,4)), bad:()=>"the ball contains (0, 0), at distance 1/2 &lt; "+iv("r")+" from (1/2, 0)"}),
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"(0, 0)")+" ⊆ "+AA, inSet:false, notWhy:"(0, 0) ∉ "+AA+", and every ball around (0, 0) contains its centre"}),
+        multi("Every rule that gives, for each "+A_+" ∈ "+AA+", a radius "+iv("r")+" &gt; 0 with "+ball(iv("r"),A_)+" ⊆ "+AA,
+          [iv("r")+" = min{|"+a1+"|, |"+a2+"|}", iv("r")+" = "+nrm(A_), iv("r")+" = max{|"+a1+"|, |"+a2+"|}", iv("r")+" = ½"+nrm(A_)],[1,2,3],
+          ["for "+A_+" = (1, 0) it gives "+iv("r")+" = 0, which is not a radius", "the origin is at distance exactly "+nrm(A_)+", so the open ball misses it", "max{|"+a1+"|, |"+a2+"|} ≤ "+nrm(A_)+", and it is positive for "+A_+" ≠ (0, 0)", "it is half of a radius that works"]),
+        tfRow(AA+" is closed",false,"(0, 0) ∉ "+AA+", and every ball around (0, 0) contains points of "+AA+", so "+cpl(AA)+" = {(0, 0)} is not open")],
+      moral:"A rule only has to give some positive radius that fits. Different rules can all work, and a rule that can return 0 fails." },
+
+    { seq:AA+" = (0, 3), &ensp;"+BB+" = (2, 5) &ensp;in ℝ, &ensp;and the point 9/4",
+      line:{x0:-0.5,x1:5.5,ticks:[0,1,2,3,4,5],rows:[{lab:AA,pieces:[{a:0,b:3}]},{lab:BB,pieces:[{a:2,b:5}]},{lab:AA+" ∩ "+BB,pieces:[{a:2,b:3}],pts:[{x:2.25,r:2.4}]}]},
+      rows:[
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"9/4")+" ⊆ "+AA, inSet:true, best:"3/4", rev:"3/4", valid:r=>le(r,Q(3,4)), bad:()=>"the ball contains 3, at distance 3/4 &lt; "+iv("r")+" from 9/4"}),
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"9/4")+" ⊆ "+BB, inSet:true, best:"1/4", rev:"1/4", valid:r=>le(r,Q(1,4)), bad:()=>"the ball contains 2, at distance 1/4 &lt; "+iv("r")+" from 9/4"}),
+        rad({q:"A radius "+iv("r")+" with "+ball(iv("r"),"9/4")+" ⊆ "+AA+" ∩ "+BB, inSet:true, best:"1/4", rev:"1/4", valid:r=>le(r,Q(1,4)), bad:()=>"the ball contains 2, at distance 1/4 &lt; "+iv("r")+" from 9/4, and 2 ∉ "+AA+" ∩ "+BB}),
+        tfRow("For open sets "+AA+", "+BB+" and "+X+" ∈ "+AA+" ∩ "+BB+": if "+ball(sb("r","A"),X)+" ⊆ "+AA+" and "+ball(sb("r","B"),X)+" ⊆ "+BB+", then "+ball("min{"+sb("r","A")+", "+sb("r","B")+"}",X)+" ⊆ "+AA+" ∩ "+BB,true,"the smaller ball lies inside both of the larger ones"),
+        tfRow("The intersection of the infinitely many open sets (−1/"+iv("n")+", 1/"+iv("n")+"), "+iv("n")+" ∈ ℕ, is open",false,"the intersection is {0}, and {0} is not open. The minimum of infinitely many radii 1/"+iv("n")+" is not a positive number")],
+      moral:"For two open sets, the smaller of two radii works for the intersection. With infinitely many sets there may be no smallest positive radius, and the argument breaks down." }
+  ];
+
+  /* =====================================================================
+     MODE E: ECONOMIC SETS  (prices p = (1, 2), income m = 4 in E1–E3)
+     ===================================================================== */
+  const bud=p=>add(p[0],mul(Q(2),p[1]));
+  const nn0=p=>ge(p[0],Z0)&&ge(p[1],Z0), pos=p=>gt(p[0],Z0)&&gt(p[1],Z0);
+  const prod=p=>mul(p[0],p[1]);
+  const E1=SET(BB,2,p=>nn0(p)&&le(bud(p),Q(4)), p=>pos(p)&&lt(bud(p),Q(4)), p=>nn0(p)&&le(bud(p),Q(4)));
+  const E2=SET(iv("S"),2,p=>pos(p)&&lt(bud(p),Q(4)), p=>pos(p)&&lt(bud(p),Q(4)), p=>nn0(p)&&le(bud(p),Q(4)));
+  const E3=SET(iv("W"),2,p=>nn0(p)&&lt(bud(p),Q(4)), p=>pos(p)&&lt(bud(p),Q(4)), p=>nn0(p)&&le(bud(p),Q(4)));
+  const E4=SET(iv("U"),2,p=>nn0(p)&&ge(prod(p),ONE), p=>nn0(p)&&gt(prod(p),ONE), p=>nn0(p)&&ge(prod(p),ONE));
+  const E5=SET(iv("V"),2,p=>pos(p)&&gt(prod(p),ONE), p=>pos(p)&&gt(prod(p),ONE), p=>nn0(p)&&ge(prod(p),ONE));
+  const tri=[[0,0],[4,0],[0,2]];
+  const hyp=[]; for(let i=0;i<=40;i++){ const t=0.22+5.0*i/40; hyp.push([t,1/t]); }
+  const hypIn=hyp.filter(p=>p[1]<=4.6&&p[0]<=5.2);
+  const budFig=(axes,line,fill)=>({win:[-0.8,5,-0.8,3], step:0.5, lstep:1, shapes:[
+    {t:"region",pts:tri,fill:fill||"rgba(90,27,166,0.12)"},
+    {t:"seg",p:[0,0],q:[4,0],col:"v",w:2,dash:axes?false:"4 3"},{t:"seg",p:[0,0],q:[0,2],col:"v",w:2,dash:axes?false:"4 3"},
+    {t:"seg",p:[4,0],q:[0,2],col:"t",w:2,dash:line?false:"4 3"}]});
+  const hypFig=incl=>({win:[-0.4,5.4,-0.4,4.8], step:0.5, lstep:1, shapes:[
+    {t:"region",pts:hypIn.concat([[5.2,4.6]]),fill:"rgba(90,27,166,0.12)"},
+    {t:"path",pts:hypIn,col:"v",dash:incl?false:"4 3"}]});
+  const bnd=(set,ans,why)=>tfRow(set.nm+" is bounded",ans,why);
+  const BANK_E = [
+    { seq:"The budget set "+BB+" = {"+X+" ∈ "+R2+" : "+x1+" ≥ 0, "+x2+" ≥ 0, "+x1+" + 2"+x2+" ≤ 4}",
+      fig:budFig(true,true), note:"Prices (1, 2), income 4. Every boundary segment is solid: it belongs to the set.",
+      rows:[
+        ow(E1,"open",false,"(0, 0) ∈ "+BB+", but every ball around it contains (−"+iv("r")+"/2, 0) ∉ "+BB+". Every point on the axes or on the budget line fails in the same way",[0,0]),
+        ow(E1,"closed",true,cpl(BB)+" = {"+x1+" &lt; 0} ∪ {"+x2+" &lt; 0} ∪ {"+x1+" + 2"+x2+" &gt; 4}, a union of three open half-planes, so it is open"),
+        bnd(E1,true,"on "+BB+", 0 ≤ "+x1+" ≤ 4 and 0 ≤ "+x2+" ≤ 2, so "+nrm(X)+" ≤ √20")],
+      moral:"The budget set is closed and bounded. That is the property which, with a continuous utility function, will guarantee a best affordable bundle." },
+
+    { seq:iv("S")+" = {"+X+" ∈ "+R2+" : "+x1+" &gt; 0, "+x2+" &gt; 0, "+x1+" + 2"+x2+" &lt; 4}",
+      fig:budFig(false,false), note:"Every boundary segment is dashed: none of it belongs to the set.",
+      rows:[
+        ow(E2,"open",true,iv("S")+" is the intersection of three open half-planes, and a finite intersection of open sets is open"),
+        ow(E2,"closed",false,"(2, 1) ∉ "+iv("S")+", since 2 + 2·1 = 4, but every ball around it contains points (2 − "+iv("t")+", 1 − "+iv("t")+") of "+iv("S")+" for small "+iv("t")+" &gt; 0",[2,1]),
+        bnd(E2,true,iv("S")+" lies inside the budget set, which is bounded")],
+      moral:"Strict inequalities give an open set. It is bounded but not closed, so it lacks the property that guarantees a best bundle: there is no bundle on the budget line in "+iv("S")+"." },
+
+    { seq:iv("W")+" = {"+X+" ∈ "+R2+" : "+x1+" ≥ 0, "+x2+" ≥ 0, "+x1+" + 2"+x2+" &lt; 4}",
+      fig:budFig(true,false), note:"The axes are solid and belong to the set; the budget line is dashed and does not.",
+      rows:[
+        ow(E3,"open",false,"(1, 0) ∈ "+iv("W")+", but every ball around it contains (1, −"+iv("r")+"/2) ∉ "+iv("W"),[1,0]),
+        ow(E3,"closed",false,"(4, 0) ∉ "+iv("W")+", since 4 + 0 = 4, but every ball around it contains (4 − "+iv("t")+", 0) ∈ "+iv("W")+" for small "+iv("t")+" &gt; 0",[4,0]),
+        bnd(E3,true,iv("W")+" lies inside the budget set, which is bounded")],
+      moral:"Mixing weak and strict inequalities gives a set that is neither open nor closed: its points on the axes stop it from being open, and the missing budget line stops it from being closed." },
+
+    { seq:"The upper contour set "+iv("U")+" = {"+X+" ∈ "+R2+" : "+x1+" ≥ 0, "+x2+" ≥ 0, "+x1+x2+" ≥ 1}",
+      fig:hypFig(true), note:"The bundles at least as good as (1, 1) for the utility "+x1+x2+". The curve "+x1+x2+" = 1 is solid: it belongs to the set.",
+      pre:{label:"Uses", text:"the sequential characterisation of closed sets, and the limit of a product of convergent sequences."},
+      rows:[
+        ow(E4,"open",false,"(1, 1) ∈ "+iv("U")+", but every ball around it contains (1 − "+iv("r")+"/2, 1), whose product 1 − "+iv("r")+"/2 is less than 1",[1,1]),
+        ow(E4,"closed",true,"if "+xn+" ∈ "+iv("U")+" for every "+nn+" and "+xn+" → "+X+", then "+x1+", "+x2+" ≥ 0 and "+x1+x2+" = lim "+sb("x",iv("n")+",1")+sb("x",iv("n")+",2")+" ≥ 1, so "+X+" ∈ "+iv("U")+"; by the sequential characterisation, "+iv("U")+" is closed"),
+        bnd(E4,false,"("+nn+", 1) ∈ "+iv("U")+" for every "+nn)],
+      moral:"An upper contour set of a continuous utility is closed but need not be bounded. Closed and bounded are different properties." },
+
+    { seq:iv("V")+" = {"+X+" ∈ "+R2+" : "+x1+" &gt; 0, "+x2+" &gt; 0, "+x1+x2+" &gt; 1}",
+      fig:hypFig(false), note:"The bundles strictly better than (1, 1). The curve "+x1+x2+" = 1 is dashed: it does not belong to the set.",
+      rows:[
+        ow(E5,"open",true,"for "+A_+" ∈ "+iv("V")+", choose "+iv("t")+" with 1/√("+a1+a2+") &lt; "+iv("t")+" &lt; 1 and "+iv("r")+" = (1 − "+iv("t")+") min{"+a1+", "+a2+"}. If "+nrm(X+" − "+A_)+" &lt; "+iv("r")+", then "+x1+" &gt; "+iv("t")+a1+" and "+x2+" &gt; "+iv("t")+a2+", so "+x1+x2+" &gt; "+iv("t")+"²"+a1+a2+" &gt; 1"),
+        ow(E5,"closed",false,"(1, 1) ∉ "+iv("V")+", but every ball around it contains (1 + "+iv("t")+", 1) ∈ "+iv("V")+" for small "+iv("t")+" &gt; 0",[1,1]),
+        bnd(E5,false,"("+nn+", 1) ∈ "+iv("V")+" for every "+nn+" ≥ 2")],
+      moral:"Strictly better bundles form an open set: a bundle that is strictly better stays strictly better after a small enough change." }
+  ];
+
+  /* =====================================================================
+     MODE Q: SEQUENCES AND CLOSED SETS
+     ===================================================================== */
+  const BANK_Q = [
+    { seq:CC+" = (0, 2] &ensp;in ℝ",
+      line:{x0:-0.6,x1:2.6,ticks:[0,1,2],rows:[{lab:CC,pieces:[{a:0,b:2,lc:false,rc:true}]}]},
+      rows:[
+        tfRow(CC+" is closed",false,"1/"+nn+" ∈ "+CC+" for every "+nn+", and 1/"+nn+" → 0 ∉ "+CC),
+        multi("Every sequence ("+xn+") with "+xn+" ∈ "+CC+" for every "+nn+" whose limit lies outside "+CC,
+          [xn+" = 1/"+nn, xn+" = 2 − 1/"+nn, xn+" = 2/"+nn, xn+" = −1/"+nn, xn+" = "+nn],[0,2],
+          ["1/"+nn+" ∈ (0, 2] and 1/"+nn+" → 0 ∉ "+CC, "its limit 2 belongs to "+CC, "2/"+nn+" ∈ (0, 2] for every "+nn+" ≥ 1, and 2/"+nn+" → 0 ∉ "+CC, "its terms are negative, so not in "+CC, "its terms leave "+CC+", and it has no limit"]),
+        mcq("Every closed set that contains "+CC+" also contains",[
+          {t:"the point 0", why:"such a set contains 1/"+nn+" for every "+nn+", so by the sequential characterisation it contains the limit 0"},
+          {t:"the point 3", why:"[0, 2] is closed, contains "+CC+", and does not contain 3"},
+          {t:"the interval [−1, 0]", why:"[0, 2] is closed and contains "+CC+", but not −1"},
+          {t:"no point outside "+CC, why:"0 is outside "+CC+" and in every closed set containing "+CC}],0)],
+      moral:"One sequence in the set with its limit outside is enough to show that a set is not closed. Here 1/"+nn+" escapes to 0." },
+
+    { seq:CC+" = [0, +∞) &ensp;in ℝ",
+      line:{x0:-1.5,x1:4.5,ticks:[-1,0,1,2,3,4],rows:[{lab:CC,pieces:[{a:0,b:Infinity,lc:true}]}]},
+      rows:[
+        tfRow(CC+" is closed",true,cpl(CC)+" = (−∞, 0) is open"),
+        mcq("A sequence in "+CC+" whose limit lies outside "+CC,[
+          {t:xn+" = 1/"+nn, why:"its limit 0 belongs to "+CC},
+          {t:xn+" = "+nn, why:"it diverges to +∞ and has no limit in ℝ"},
+          {t:xn+" = −1/"+nn, why:"its terms are not in "+CC},
+          {t:"none exists, because "+CC+" is closed", why:"a closed set contains the limit of every convergent sequence in it"}],3),
+        tfRow(CC+" is bounded",false,"("+nn+") lies in "+CC+" and is unbounded. Closed sets need not be bounded"),
+        tfRow("The sequence "+xn+" = "+nn+" in "+CC+" shows that "+CC+" is not closed",false,"the test concerns convergent sequences only, and ("+nn+") does not converge")],
+      moral:"Running off to infinity is not converging. The sequential test asks only about sequences that converge, and [0, +∞) passes it." },
+
+    { seq:DD+" = {"+X+" ∈ "+R2+" : "+nrm(X)+" &lt; 1}",
+      fig:{win:[-1.4,1.4,-1.4,1.4], step:0.2, lstep:1, ax:false, shapes:[
+        {t:"circ",c:[0,0],r:1,col:"v",dash:true,fill:"rgba(90,27,166,0.08)"},
+        {t:"terms",f:n=>[1-1/n,0],nMax:30,lim:[1,0]},{t:"terms",f:n=>[0,1-1/(2*n)],nMax:30,lim:[0,1]}]},
+      note:"The plot shows two sequences in "+DD+" and, circled, their limits on the boundary.",
+      rows:[
+        tfRow(DD+" is closed",false,"(1 − 1/"+nn+", 0) ∈ "+DD+" converges to (1, 0) ∉ "+DD),
+        multi("Every sequence in "+DD+" whose limit lies outside "+DD,
+          ["(1 − 1/"+nn+", 0)","(1/"+nn+", 1/"+nn+")","(0, 1 − 1/(2"+nn+"))","(cos(1/"+nn+"), sin(1/"+nn+"))","(1, 1/"+nn+")"],[0,2],
+          ["its terms have norm 1 − 1/"+nn+" &lt; 1, and its limit (1, 0) has norm 1", "its limit (0, 0) belongs to "+DD, "its terms have norm 1 − 1/(2"+nn+") &lt; 1, and its limit (0, 1) has norm 1", "its terms have norm 1, so they are not in "+DD, "its terms have norm greater than 1, so they are not in "+DD]),
+        tfRow("Every sequence in "+DD+" that converges has its limit in the closed ball {"+nrm(X)+" ≤ 1}",true,"the closed ball is closed and contains "+DD+", so it contains the limit of every convergent sequence in "+DD)],
+      moral:"The open disk is not closed: sequences in it can converge to points of the boundary circle, which the disk leaves out." },
+
+    { seq:AA+" = {"+X+" ∈ "+R2+" : "+x1+" &gt; 0, "+x1+x2+" = 1}",
+      fig:{win:[-0.4,5.4,-0.4,4.8], step:0.5, lstep:1, shapes:[{t:"path",pts:hypIn,col:"v",w:2},{t:"terms",f:n=>[n,1/n],nMax:5},{t:"terms",f:n=>[1+1/n,n/(n+1)],nMax:30,lim:[1,1]}]},
+      note:"The branch of the hyperbola "+x2+" = 1/"+x1+". Plotted: ("+nn+", 1/"+nn+") for "+nn+" ≤ 5, and (1 + 1/"+nn+", "+nn+"/("+nn+" + 1)), which converges to (1, 1).",
+      rows:[
+        tfRow(AA+" is closed",true,"if "+xn+" ∈ "+AA+" and "+xn+" → "+Y+", then "+sb("y",1)+sb("y",2)+" = lim "+sb("x",iv("n")+",1")+sb("x",iv("n")+",2")+" = 1, and "+sb("y",1)+" ≥ 0 with "+sb("y",1)+sb("y",2)+" = 1 forces "+sb("y",1)+" &gt; 0; so "+Y+" ∈ "+AA),
+        mcq("A sequence in "+AA+" whose limit lies outside "+AA,[
+          {t:"("+nn+", 1/"+nn+")", why:"its first coordinate is unbounded, so it does not converge"},
+          {t:"(1/"+nn+", "+nn+")", why:"its second coordinate is unbounded, so it does not converge"},
+          {t:"(1 + 1/"+nn+", "+nn+"/("+nn+" + 1))", why:"its terms are in "+AA+", since (1 + 1/"+nn+")·"+nn+"/("+nn+" + 1) = 1, but its limit (1, 1) is in "+AA+" too"},
+          {t:"none exists, because "+AA+" is closed", why:"a closed set contains the limit of every convergent sequence in it"}],3),
+        tfRow(AA+" is bounded",false,"("+nn+", 1/"+nn+") ∈ "+AA+" for every "+nn)],
+      moral:"Getting close to the axes is not converging. The points ("+nn+", 1/"+nn+") approach the "+x1+"-axis but have no limit in "+R2+", so they do not threaten closedness." },
+
+    { seq:iv("T")+" = {"+X+" ∈ "+R2+" : "+x1+" ≥ 0, "+x2+" ≥ 0, "+x1+" + "+x2+" ≤ 1}",
+      fig:{win:[-0.3,1.3,-0.3,1.3], step:0.1, lstep:0.5, shapes:[{t:"poly",pts:[[0,0],[1,0],[0,1]],col:"v",fill:"rgba(90,27,166,0.12)"}]},
+      pre:{label:"Uses", text:"the Bolzano–Weierstrass theorem in ℝ<sup>"+iv("d")+"</sup>, from Tool 07 and note 07."},
+      rows:[
+        tfRow(iv("T")+" is closed",true,"its complement is the union of the open half-planes {"+x1+" &lt; 0}, {"+x2+" &lt; 0} and {"+x1+" + "+x2+" &gt; 1}"),
+        tfRow(iv("T")+" is bounded",true,"every point of "+iv("T")+" has "+nrm(X)+" ≤ 1"),
+        tfRow("Every sequence in "+iv("T")+" has a convergent subsequence",true,"it is bounded, so the Bolzano–Weierstrass theorem applies"),
+        tfRow("Every sequence in "+iv("T")+" has a subsequence that converges to a point of "+iv("T"),true,"the subsequence given by Bolzano–Weierstrass lies in the closed set "+iv("T")+", so its limit is in "+iv("T")),
+        tfRow("Every sequence in the open triangle {"+x1+" &gt; 0, "+x2+" &gt; 0, "+x1+" + "+x2+" &lt; 1} has a subsequence that converges to a point of the open triangle",false,"(1/(3"+nn+"), 1/(3"+nn+")) lies in the open triangle and converges to (0, 0), which is outside it; every subsequence converges to (0, 0) as well")],
+      moral:"Closed and bounded together give this property: every sequence in the set has a subsequence that converges to a point of the set. The open triangle is bounded but not closed, and loses it. With continuity, this is the route to the existence of maxima." }
+  ];
+
+  /* =====================================================================
+     MODE P: TRUE OR FALSE?  (a statement, then a counterexample or "none")
+     ===================================================================== */
+  const NONE_T="none: the statement is true";
+  const pair=(st,ans,why,opts,cex)=>[tfRow(st,ans,why), mcq("A counterexample to: "+st.charAt(0).toLowerCase()+st.slice(1),opts.concat([{t:NONE_T, why: ans ? "the statement is true: "+why : "the statement is false"}]), ans?opts.length:cex)];
+  const BANK_P = [
+    { seq:"Closed sets, boundedness, and sets that are neither",
+      rows:[
+        ...pair("Every closed subset of ℝ is bounded",false,"[0, +∞) is closed, since its complement (−∞, 0) is open, and it is unbounded",[
+          {t:"[0, +∞)", why:"it is closed, since (−∞, 0) is open, and it is unbounded"},
+          {t:"[0, 1]", why:"it is closed and bounded, so it agrees with the statement"},
+          {t:"(0, 1)", why:"it is not closed"}],0),
+        ...pair("Every subset of ℝ is open or closed",false,"[0, 1) is neither",[
+          {t:"{0}", why:"{0} is closed"},
+          {t:"[0, 1)", why:"it is not open, because of 0, and not closed, because of 1"},
+          {t:"ℝ", why:"ℝ is both open and closed"}],1)],
+      moral:"Closed does not mean bounded, and not open does not mean closed." },
+
+    { seq:"Unions of closed sets",
+      rows:[
+        ...pair("The union of two closed sets is closed",true,"its complement is the intersection of two open sets, by De Morgan's law, and that is open",[
+          {t:"[0, 1] ∪ [2, 3]", why:"it is closed: its complement (−∞, 0) ∪ (1, 2) ∪ (3, +∞) is open"},
+          {t:"(0, 1) ∪ [1, 2]", why:"(0, 1) is not closed, so this is not a union of two closed sets"}]),
+        ...pair("The union of infinitely many closed sets is closed",false,"the union of the closed sets [1/"+nn+", 1], "+nn+" ∈ ℕ, is (0, 1], which is not closed",[
+          {t:"the sets [−"+nn+", "+nn+"], "+nn+" ∈ ℕ", why:"their union is ℝ, which is closed"},
+          {t:"the sets [1/"+nn+", 1], "+nn+" ∈ ℕ", why:"their union is (0, 1], which is not closed: 1/"+nn+" → 0 escapes"},
+          {t:"the sets {"+nn+"}, "+nn+" ∈ ℕ", why:"their union ℕ is closed: its complement is a union of open intervals"}],1)],
+      moral:"Finite unions of closed sets are closed. With infinitely many sets, limits can escape, as 1/"+nn+" → 0 does here." },
+
+    { seq:"Differences of sets: "+AA+" ∖ "+BB+" = "+AA+" ∩ "+cpl(BB),
+      rows:[
+        ...pair("If "+AA+" is open and "+BB+" is closed, then "+AA+" ∖ "+BB+" is open",true,AA+" ∖ "+BB+" = "+AA+" ∩ "+cpl(BB)+" is the intersection of two open sets",[
+          {t:AA+" = (0, 2), "+BB+" = {1}", why:AA+" ∖ "+BB+" = (0, 1) ∪ (1, 2) is open"},
+          {t:AA+" = ℝ, "+BB+" = [0, 1]", why:AA+" ∖ "+BB+" = (−∞, 0) ∪ (1, +∞) is open"}]),
+        ...pair("If "+AA+" and "+BB+" are open, then "+AA+" ∖ "+BB+" is open",false,"for "+AA+" = ℝ and "+BB+" = (0, 1), "+AA+" ∖ "+BB+" = (−∞, 0] ∪ [1, +∞), which is not open",[
+          {t:AA+" = (0, 3), "+BB+" = (4, 5)", why:AA+" ∖ "+BB+" = (0, 3) is open"},
+          {t:AA+" = (0, 1), "+BB+" = (0, 1)", why:AA+" ∖ "+BB+" = ∅ is open"},
+          {t:AA+" = ℝ, "+BB+" = (0, 1)", why:AA+" ∖ "+BB+" = (−∞, 0] ∪ [1, +∞) contains 0, and no ball around 0 stays inside it"}],2)],
+      moral:"Removing a closed set from an open set leaves an open set; removing an open set need not." },
+
+    { seq:"Finite sets in "+R2,
+      rows:[
+        ...pair("Every finite subset of "+R2+" is closed",true,"a single point {"+A_+"} is closed, since around "+Y+" ≠ "+A_+" the ball of radius "+nrm(Y+" − "+A_)+" misses "+A_+"; a finite union of closed sets is closed",[
+          {t:"{(0, 0), (1, 1)}", why:"it is closed: around any other point "+Y+", the ball whose radius is the smaller of the two distances misses both points"},
+          {t:"∅", why:"∅ is closed"}]),
+        ...pair("Every finite subset of "+R2+" is open",false,"{(0, 0)} is not open: every ball around (0, 0) contains other points",[
+          {t:"∅", why:"∅ is open"},
+          {t:"{(0, 0)}", why:"every ball around (0, 0) contains points other than (0, 0)"}],1)],
+      moral:"Points are closed sets. In "+R2+", the only finite open set is ∅." },
+
+    { seq:"The sequential characterisation",
+      rows:[
+        ...pair("If "+CC+" is closed, "+xn+" ∈ "+CC+" for every "+nn+", and "+xn+" → "+X+", then "+X+" ∈ "+CC,true,"if "+X+" ∉ "+CC+", a ball around "+X+" lies in the open set "+cpl(CC)+", and the terms "+xn+" eventually enter that ball",[
+          {t:CC+" = [0, 1], "+xn+" = 1/"+nn, why:"the limit 0 is in "+CC},
+          {t:CC+" = (0, 1], "+xn+" = 1/"+nn, why:CC+" = (0, 1] is not closed"}]),
+        ...pair("If every convergent sequence in "+CC+" has its limit in "+CC+", then "+CC+" is bounded",false,CC+" = [0, +∞) contains the limit of every convergent sequence in it, since it is closed, but it is unbounded",[
+          {t:CC+" = (0, 1)", why:"1/("+nn+" + 1) lies in "+CC+" and converges to 0 ∉ "+CC+", so "+CC+" fails the hypothesis"},
+          {t:CC+" = [0, +∞)", why:"it is closed, so it passes the sequential test, and it is unbounded"},
+          {t:CC+" = [0, 1]", why:"it is bounded, so it agrees with the statement"}],1)],
+      moral:"The sequential test characterises closed sets, not closed and bounded ones. Bolzano–Weierstrass supplies the boundedness part." }
+  ];
+  const BANK={C:BANK_C, R:BANK_R, E:BANK_E, Q:BANK_Q, P:BANK_P};
+
+  /* =====================================================================
+     UI
+     ===================================================================== */
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const cap=s=>{ s=String(s); return s.charAt(0).toUpperCase()+s.slice(1); };   // text that starts with math (a tag) is left as it is
+  const plain=s=>String(s).replace(/<[^>]+>/g,"");
+  const optT=o=>typeof o==="string"?o:o.t;
+  const INSTR={
+    C:"A set "+AA+" ⊆ ℝ<sup>"+iv("d")+"</sup> is <i>open</i> if every "+A_+" ∈ "+AA+" has some "+iv("r")+" &gt; 0 with "+ball(iv("r"),A_)+" ⊆ "+AA+", and <i>closed</i> if its complement "+cpl(AA)+" is open. When you mark a set not open, give a point of the set at which the definition fails. When you mark it not closed, give a point outside the set at which "+cpl(AA)+" fails to be open.",
+    R:"To show that "+AA+" is open, give for each "+A_+" ∈ "+AA+" a radius "+iv("r")+" &gt; 0 with "+ball(iv("r"),A_)+" ⊆ "+AA+". Any radius that works is accepted, as a fraction or a decimal; the feedback shows the largest. Where no radius exists, choose “None exists”.",
+    E:"Sets of consumption bundles "+X+" = ("+x1+", "+x2+"). Decide whether each set is open, closed and bounded. As in the first tab, a set marked not open or not closed needs a point that shows it.",
+    Q:"A set "+CC+" is closed if and only if, whenever "+xn+" ∈ "+CC+" for every "+nn+" and "+xn+" → "+X+", also "+X+" ∈ "+CC+". One sequence in "+CC+" that converges to a point outside "+CC+" shows that "+CC+" is not closed.",
+    P:"Decide whether each statement is true. Then choose a counterexample, or “none” if the statement is true."
+  };
+  const FBHINT={
+    C:"Answer every row and press Check. Each point you give is tested exactly against the set.",
+    R:"Enter a radius for each point and press Check. A radius that is too large is shown a point of the ball outside the set.",
+    E:"Answer every row and press Check. Each point you give is tested exactly against the set.",
+    Q:"Answer every row and press Check. Where a question asks for every item, select all that apply.",
+    P:"Answer every row and press Check."
+  };
+
+  let mode="C";
+  const idx={C:0,R:0,E:0,Q:0,P:0};
+  let st={};
+  const stats={attempted:new Set(), solved:new Set(), revealed:new Set()};
+  const key=()=>mode+idx[mode];
+  const item=()=>BANK[mode][idx[mode]];
+  const markSolved=k=>{ if(!stats.revealed.has(k)) stats.solved.add(k); };
+
+  function fresh(){
+    const it=item();
+    st={ans:it.rows.map(r=>r.k==="multi"?new Set():(r.k==="rad"?"":undefined)),
+        none:it.rows.map(()=>false), wit:it.rows.map(r=>r.k==="ow"?"":null)};
+  }
+  function tf(name,cur){ return '<span class="tf"><button data-tf="'+name+'" data-val="1" class="'+(cur===true?'on':'')+'">True</button><button data-tf="'+name+'" data-val="0" class="'+(cur===false?'on':'')+'">False</button></span>'; }
+  const prereqHTML=it=>it.pre ? '<p class="prereq"><b>'+it.pre.label+'</b> '+it.pre.text+'</p>' : '';
+  function owLabel(r){ return r.kind==="open" ? "A point of "+r.set.nm+" with no ball inside "+r.set.nm+":" : "A point outside "+r.set.nm+" with no ball outside "+r.set.nm+":"; }
+  function witHTML(r,i){
+    const php=r.set.dim===1?"a":"(a, b)";
+    return '<div class="wits"><span class="wl">'+owLabel(r)+'</span><label><input class="vin '+(r.set.dim===1?'d1':'')+'" type="text" data-wit="'+i+'" value="'+esc(st.wit[i])+'" placeholder="'+php+'" autocomplete="off" spellcheck="false"></label></div>';
+  }
+  function radHTML(r,i){
+    const dis=st.none[i]?' disabled':'';
+    return '<span class="wit"><label>'+iv("r")+' = <input class="vin d1" type="text" data-in="'+i+'" value="'+esc(st.ans[i])+'" placeholder="a number" autocomplete="off" spellcheck="false"'+dis+'></label><button class="chip none'+(st.none[i]?' on':'')+'" data-none="'+i+'">None exists</button></span>';
+  }
+  function rowOrder(r){ const o=r.opts.map((_,j)=>j); if(!r.keep) o.sort((p,q)=>plain(optT(r.opts[p])).localeCompare(plain(optT(r.opts[q])))); return o; }
+  function head(it){
+    let h=prereqHTML(it)+'<div class="lbl">'+(mode==="P"?"Statements":"Given")+'</div><div class="ineq">'+it.seq+'</div>';
+    if(it.note) h+='<p class="gcap" style="text-align:left;margin:2px 0 8px">'+it.note+'</p>';
+    if(it.fig) h+='<div class="fig">'+planeSVG(it.fig)+'</div>';
+    if(it.line) h+='<div class="fig">'+lineSVG(it.line)+'</div>';
+    return h;
+  }
+  function render(){
+    const it=item();
+    $("instr").innerHTML=INSTR[mode];
+    let h=head(it)+'<div class="rows">';
+    it.rows.forEach((r,i)=>{
+      h+='<div class="qrow" data-row="'+i+'"><span class="qname">'+r.q+'</span>';
+      if(r.k==="tf"||r.k==="ow") h+=tf("r"+i,st.ans[i]);
+      else if(r.k==="mcq"||r.k==="multi") h+='<span class="chips">'+rowOrder(r).map(j=>{ const on = r.k==="multi" ? st.ans[i].has(j) : st.ans[i]===j;
+        return '<button class="chip'+(on?' on':'')+'" data-r="'+i+'" data-opt="'+j+'">'+optT(r.opts[j])+'</button>'; }).join("")+'</span>';
+      else if(r.k==="rad") h+=radHTML(r,i);
+      if(r.k==="ow"&&st.ans[i]===false) h+=witHTML(r,i);
+      h+='</div>';
+    });
+    h+='</div>';
+    if(it.rows.some(r=>r.k==="multi")) h+='<p class="gcap" style="text-align:left">Where a question asks for every item, select all that apply.</p>';
+    $("ex").innerHTML=h;
+    $("counter").textContent=(idx[mode]+1)+" / "+BANK[mode].length;
+    $("prev").disabled=idx[mode]===0;
+    $("next").disabled=idx[mode]===BANK[mode].length-1;
+    renderScore();
+  }
+  function renderScore(){
+    const a=stats.attempted.size, s=stats.solved.size;
+    $("score").innerHTML = a===0 ? "No exercises attempted yet." : "Solved <b>"+s+"</b> of "+a+" attempted this session.";
+  }
+  const setFB=h=>{ $("fb").innerHTML=h; };
+  const resetFB=()=>setFB('<p class="hint">'+FBHINT[mode]+'</p>');
+
+  $("ex").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b||b.disabled) return;
+    if(b.dataset.tf){ st.ans[+b.dataset.tf.slice(1)]=b.dataset.val==="1"; }
+    else if(b.dataset.none!==undefined){ const i=+b.dataset.none; st.none[i]=!st.none[i]; }
+    else if(b.dataset.r!==undefined){ const i=+b.dataset.r, j=+b.dataset.opt, r=item().rows[i];
+      if(r.k==="multi"){ st.ans[i].has(j)?st.ans[i].delete(j):st.ans[i].add(j); } else st.ans[i]=j; }
+    else return;
+    render();
+  });
+  $("ex").addEventListener("input",e=>{
+    const t=e.target;
+    if(t.dataset.in!==undefined) st.ans[+t.dataset.in]=t.value;
+    else if(t.dataset.wit!==undefined) st.wit[+t.dataset.wit]=t.value;
+  });
+  $("seg").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-mode]"); if(!b) return;
+    mode=b.dataset.mode;
+    $("seg").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    load();
+  });
+  $("prev").addEventListener("click",()=>{ if(idx[mode]>0){ idx[mode]--; load(); } });
+  $("next").addEventListener("click",()=>{ if(idx[mode]<BANK[mode].length-1){ idx[mode]++; load(); } });
+  $("clear").addEventListener("click",()=>{ fresh(); resetFB(); render(); });
+  $("check").addEventListener("click",check);
+  $("reveal").addEventListener("click",reveal);
+  function load(){ fresh(); resetFB(); render(); }
+
+  /* =====================================================================
+     CHECKING
+     Each judge returns {ok, head, text}. judged === null means "reveal".
+     ===================================================================== */
+  const isqrt=n=>{ if(n<2n) return n; let x=B(Math.floor(Math.sqrt(Number(n)))); while(x*x>n) x--; while((x+1n)*(x+1n)<=n) x++; return x; };
+  function surdToQ(a){ if(a.s===0) return Q(0); const n=isqrt(a.q[0]), d=isqrt(a.q[1]);
+    return (n*n===a.q[0]&&d*d===a.q[1]) ? Q(B(a.s)*n,d) : null; }
+  const P=(set,p)=>set.dim===1?fmtF(p[0]):vfmt(p);
+
+  function judgeOW(r,i,J){
+    const S=r.set, word=r.kind, h=r.q+": "+(r.ans?"true":"false")+".";
+    if(!J) return {ok:true, head:h, text:r.why};
+    const mine=J.ans[i];
+    if(mine!==r.ans) return {ok:false, head:h, text:(r.ans?"it is "+word+": ":"it is not "+word+": ")+r.why};
+    if(r.ans) return {ok:true, head:h, text:r.why};
+    const s=String(J.wit[i]).trim(), p=parseVec(s,S.dim);
+    if(!p) return {ok:false, head:h, text:"right that it is not "+word+", but “"+esc(s)+"” is not a point of "+(S.dim===1?"ℝ":R2)+". "+cap(r.why)};
+    const pt=P(S,p);
+    if(r.kind==="open"){
+      if(!S.inA(p)) return {ok:false, head:h, text:"right that it is not open, but "+pt+" ∉ "+S.nm+"; the point must belong to "+S.nm+". "+cap(r.why)};
+      if(S.inInt(p)) return {ok:false, head:h, text:"right that it is not open, but "+pt+" does not show it: some ball around "+pt+" lies inside "+S.nm+". "+cap(r.why)};
+      return {ok:true, head:h, text:"your point works: "+pt+" ∈ "+S.nm+", and every ball around "+pt+" contains points outside "+S.nm};
+    }
+    if(S.inA(p)) return {ok:false, head:h, text:"right that it is not closed, but "+pt+" ∈ "+S.nm+"; the point must lie outside "+S.nm+". "+cap(r.why)};
+    if(!S.inCl(p)) return {ok:false, head:h, text:"right that it is not closed, but "+pt+" does not show it: some ball around "+pt+" misses "+S.nm+" entirely. "+cap(r.why)};
+    return {ok:true, head:h, text:"your point works: "+pt+" ∉ "+S.nm+", and every ball around "+pt+" meets "+S.nm+", so "+cpl(S.nm)+" is not open there"};
+  }
+  function judgeRad(r,i,J){
+    const h=r.q+": "+(r.inSet ? "any "+iv("r")+" with 0 &lt; "+iv("r")+" ≤ "+r.best : "none exists")+".";
+    const okText=v=>iv("r")+" = "+v+" works, since it is at most "+r.best;
+    if(!J) return {ok:true, head:h, text: r.inSet ? "the largest radius is "+r.best : r.notWhy};
+    if(J.none[i]) return r.inSet ? {ok:false, head:h, text:"a radius exists: any "+iv("r")+" ≤ "+r.best+" works"} : {ok:true, head:h, text:"right: "+r.notWhy};
+    const s=String(J.ans[i]).trim(), a=parseSurd(s), q=a?surdToQ(a):null;
+    if(!q) return {ok:false, head:h, text:"enter "+iv("r")+" as a number such as 1/4 or 0.25; “"+esc(s)+"” is not one"};
+    if(sgn(q)<=0) return {ok:false, head:h, text:"a radius must be positive"};
+    if(!r.inSet) return {ok:false, head:h, text:"no radius works: "+r.notWhy};
+    return r.valid(q) ? {ok:true, head:h, text:okText(esc(s))} : {ok:false, head:h, text:iv("r")+" = "+esc(s)+" is too large: "+r.bad(q)};
+  }
+  function judgeRows(it,J){
+    return it.rows.map((r,i)=>{
+      if(r.k==="ow") return judgeOW(r,i,J);
+      if(r.k==="rad") return judgeRad(r,i,J);
+      if(r.k==="tf"){ const ok=!J||J.ans[i]===r.ans;
+        return {ok, head:r.q+": "+(r.ans?"true":"false")+(ok?'':' (you said '+(J.ans[i]?'true':'false')+')')+'.', text:r.why}; }
+      if(r.k==="mcq"){ const a=r.ans, why=r.opts[a].why, c=J?J.ans[i]:a, ok=c===a, co=r.opts[c];
+        return {ok, head:r.q+": "+optT(r.opts[a])+'.', text: ok ? why : 'not “'+optT(co)+'”: '+co.why+'. '+cap(why)}; }
+      const truth=new Set(r.ans), mine=J?J.ans[i]:truth;
+      const extra=[...mine].filter(j=>!truth.has(j)), miss=r.ans.filter(j=>!mine.has(j)), ok=!extra.length&&!miss.length;
+      return {ok, head:r.q+': '+r.ans.map(j=>r.opts[j]).join("; ")+'.',
+        text: ok ? r.ans.map(j=>r.opts[j]+': '+r.why[j]).join("; ") : extra.map(j=>r.opts[j]+' is not one: '+r.why[j]).concat(miss.map(j=>r.opts[j]+' is one: '+r.why[j])).join("; ")};
+    });
+  }
+  function listFeedback(rows){
+    let h='<ul class="notes">', right=0;
+    rows.forEach(r=>{ if(r.ok) right++; h+='<li class="'+(r.ok?'ok':'')+'"><b>'+r.head+'</b> '+cap(r.text)+'.</li>'; });
+    return {html:h+'</ul>', right};
+  }
+  const verdict=(right,n)=>'<p class="verdict '+(right===n?'ok':'bad')+'">'+right+' of '+n+' correct.</p>';
+  function markRows(rows){ document.querySelectorAll("#ex .qrow").forEach((r,i)=>{ if(!rows[i]) return; r.classList.remove("right","wrong"); r.classList.add(rows[i].ok?"right":"wrong"); }); }
+  function incomplete(it){
+    return it.rows.some((r,i)=>{
+      if(r.k==="multi") return false;
+      if(r.k==="rad") return !st.none[i]&&!String(st.ans[i]).trim();
+      if(st.ans[i]===undefined) return true;
+      if(r.k==="ow"&&st.ans[i]===false) return !String(st.wit[i]).trim();
+      return false;
+    });
+  }
+  function check(){
+    const it=item(), k=key();
+    if(incomplete(it)){ setFB('<p class="verdict warn">Answer every row first. For each set you mark not open or not closed, give a point; for each radius, enter a number or choose “None exists”.</p>'); return; }
+    stats.attempted.add(k);
+    const rows=judgeRows(it,st); markRows(rows);
+    const {html,right}=listFeedback(rows); if(right===rows.length) markSolved(k);
+    setFB(verdict(right,rows.length)+html+(right===rows.length?'<p class="moral">'+it.moral+'</p>':''));
+    renderScore();
+  }
+  function reveal(){
+    const it=item(), k=key();
+    stats.attempted.add(k); stats.revealed.add(k); stats.solved.delete(k);
+    st.ans=it.rows.map(r=> r.k==="multi" ? new Set(r.ans) : r.k==="rad" ? (r.inSet?r.rev:"") : r.ans);
+    st.none=it.rows.map(r=>r.k==="rad"&&!r.inSet);
+    st.wit=it.rows.map(r=>r.k==="ow" ? (r.ans?"":P(r.set,r.ref)) : null);
+    render();
+    setFB('<p class="verdict warn">The answer is shown. It counts as revealed, not solved.</p>'+listFeedback(judgeRows(it,null)).html+'<p class="moral">'+it.moral+'</p>');
+    renderScore();
+  }
+
+  window.__t8={BANK,Q,V,parseVec,parseSurd,vfmt,fmtF,nsq,judgeRows,state:()=>st};
+  load();
+})();
+</script>
+</body>
+</html>
